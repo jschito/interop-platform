@@ -1,0 +1,387 @@
+# The platform's services. This file alone expects a Traefik reverse proxy that is
+# already running on the host (its network, entrypoint and certificate resolver are
+# settings in deploy/.env). Overlays replace that expectation:
+#
+#   docker-compose.local.yml        one machine, http://localhost:8080, no domain
+#   docker-compose.standalone.yml   your own server, HTTPS by a bundled Caddy
+#   docker-compose.dev.yml          development: API and worker here, Vite outside
+#
+# Which files make up the stack, and the project name, are written into deploy/.env
+# by deploy/init_env.py (COMPOSE_FILE, COMPOSE_PROJECT_NAME), so every mode starts
+# with the same command from the repository root:
+#
+#   docker compose --env-file deploy/.env up -d --build
+#
+# Conventions:
+#   - one compose project per installation, own private network for the database
+#   - only the reverse proxy's network is shared, and only for routing
+#   - pinned image versions, per-service resource limits
+#   - the database port is published on loopback unless HOST_BIND says otherwise
+#     (see docs/DNS_AND_EXPOSURE.md)
+
+# Applied to every service via a YAML anchor: the default json-file driver never
+# rotates on its own, so a chatty worker or PostgreSQL's connection logging would
+# grow without bound and eventually fill the host disk — which also takes the
+# database down when the volume shares that disk.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set in deploy/.env}
+      APP_DB_NAME: ${APP_DB_NAME:-interop_app}
+      APP_DB_USER: ${APP_DB_USER:-interop_api}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set in deploy/.env}
+      COURSE_DB_NAME: ${COURSE_DB_NAME:-interop_course}
+      # The name on the self-signed certificate (db/init/20-tls-and-hba.sh).
+      DB_PUBLIC_HOSTNAME: ${COURSE_DB_PUBLIC_HOST:-${APP_HOST:-localhost}}
+      DB_SSL_CERT_FILE: ${DB_SSL_CERT_FILE:-}
+      DB_SSL_KEY_FILE: ${DB_SSL_KEY_FILE:-}
+    volumes:
+      - ${DATA_ROOT:-/data/interop}/postgres:/var/lib/postgresql/data
+      # Run once, on an empty data directory, in filename order.
+      - ../db/init:/docker-entrypoint-initdb.d:ro
+      - ${DATA_ROOT:-/data/interop}/certs:/certs:ro
+    ports:
+      # HOST_BIND defaults to loopback. With HOST_BIND=0.0.0.0 the port is
+      # published permanently, and the db-gate service below decides from the
+      # course calendar whether traffic from outside may reach it.
+      - "${HOST_BIND:-127.0.0.1}:${DB_PUBLISHED_PORT:-5432}:5432"
+    healthcheck:
+      # -h 127.0.0.1 is load-bearing: while the entrypoint runs db/init/*, it has a
+      # temporary server up that listens on the Unix socket only. A plain pg_isready
+      # talks to that socket and reports healthy, so api and worker start against a
+      # database that is about to be shut down and restarted. Checking over TCP only
+      # succeeds once the real server is listening.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_SUPERUSER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      # First start runs initdb, the extensions and a full checkpoint; on a slow
+      # volume that is minutes, hence start_period rather than a long retry chain.
+      retries: 10
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+          cpus: "2.0"
+    networks:
+      - internal
+
+  # Runs once per start and exits. The API and the worker run as uid 10001, and a
+  # bind mount keeps the host's ownership: a data directory that belongs to anyone
+  # else makes every upload answer 500 and every job die as "Internal worker
+  # error", with nothing failing until somebody uses the platform. Done from a
+  # root container so that no installation needs sudo for it.
+  init-data:
+    image: alpine:3.20
+    restart: "no"
+    network_mode: none
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p /data/uploads /data/outputs
+        if [ "$$(stat -c %u /data/uploads)" != 10001 ] || [ "$$(stat -c %u /data/outputs)" != 10001 ]; then
+          chown -R 10001:10001 /data || echo "WARN: could not hand /data to uid 10001 - uploads may fail"
+        fi
+    volumes:
+      - ${DATA_ROOT:-/data/interop}/files:/data
+
+  api:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      db:
+        condition: service_healthy
+      init-data:
+        condition: service_completed_successfully
+    env_file:
+      - .env
+    environment:
+      # Derived from APP_HOST unless deploy/.env says otherwise, so one host name is
+      # enough to configure an installation.
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://${APP_HOST:-localhost}}
+      COURSE_DB_PUBLIC_HOST: ${COURSE_DB_PUBLIC_HOST:-${APP_HOST:-localhost}}
+      APP_DB_DSN: postgresql://${APP_DB_USER:-interop_api}:${APP_DB_PASSWORD}@db:5432/${APP_DB_NAME:-interop_app}
+      COURSE_DB_DSN: postgresql://${APP_DB_USER:-interop_api}:${APP_DB_PASSWORD}@db:5432/${COURSE_DB_NAME:-interop_course}
+      COURSE_DB_INTERNAL_HOST: db
+      COURSE_DB_INTERNAL_PORT: 5432
+      DATA_DIR: /data
+      COURSE_MATERIAL_DIR: /material
+    volumes:
+      - ${DATA_ROOT:-/data/interop}/files:/data
+      # The ISOS/KGS models and transfer files, read-only.
+      - ../shared_data:/material:ro
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik_default}
+      # Same host as the SPA: one certificate, one origin, no CORS.
+      - traefik.http.routers.interop-api.rule=Host(`${APP_HOST}`) && PathPrefix(`/api`)
+      - traefik.http.routers.interop-api.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.interop-api.tls.certresolver=${TRAEFIK_CERTRESOLVER:-le}
+      - traefik.http.routers.interop-api.priority=20
+      - traefik.http.routers.interop-api.middlewares=interop-hsts
+      - traefik.http.services.interop-api.loadbalancer.server.port=8000
+    healthcheck:
+      # Confirms the API can also reach the database, not merely that it is up.
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/healthz').status==200 else 1)\""]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+          cpus: "1.5"
+    networks:
+      - internal
+      - proxy
+
+  worker:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile.worker
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      db:
+        condition: service_healthy
+      init-data:
+        condition: service_completed_successfully
+    env_file:
+      - .env
+    environment:
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://${APP_HOST:-localhost}}
+      COURSE_DB_PUBLIC_HOST: ${COURSE_DB_PUBLIC_HOST:-${APP_HOST:-localhost}}
+      APP_DB_DSN: postgresql://${APP_DB_USER:-interop_api}:${APP_DB_PASSWORD}@db:5432/${APP_DB_NAME:-interop_app}
+      COURSE_DB_DSN: postgresql://${APP_DB_USER:-interop_api}:${APP_DB_PASSWORD}@db:5432/${COURSE_DB_NAME:-interop_course}
+      COURSE_DB_INTERNAL_HOST: db
+      COURSE_DB_INTERNAL_PORT: 5432
+      DATA_DIR: /data
+      COURSE_MATERIAL_DIR: /material
+      ILI2PG_JAR: /opt/ili2pg/ili2pg.jar
+      ILIVALIDATOR_JAR: /opt/ilivalidator/ilivalidator.jar
+    volumes:
+      - ${DATA_ROOT:-/data/interop}/files:/data
+      - ../shared_data:/material:ro
+    # No Traefik labels and no published port: the worker is reachable from nothing.
+    deploy:
+      # More than one worker so a slow ili2pg import does not hold up every other
+      # student's validation: jobs are claimed with FOR UPDATE SKIP LOCKED, so the
+      # replicas need no coordination. Raise WORKER_REPLICAS only after checking
+      # the host has the RAM — each replica may use up to its 3g limit.
+      replicas: ${WORKER_REPLICAS:-2}
+      resources:
+        limits:
+          # An ili2pg schema import of a large model is memory-hungry; this also
+          # keeps a runaway conversion from starving whatever else the host runs.
+          memory: 3g
+          cpus: "2.0"
+    networks:
+      - internal
+
+  # Opens and closes the published database port with the course calendar: from
+  # a course's first day through the last day of its grace period, the days its
+  # seat credentials are valid. Host network and NET_ADMIN are what it takes to
+  # change the host's packet filter from a container; deploy/db-gate/gate.sh
+  # shows the one chain it writes. It holds no credentials — it asks the API.
+  db-gate:
+    build:
+      context: db-gate
+    restart: unless-stopped
+    logging: *default-logging
+    network_mode: host
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /run
+      - /tmp
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      DB_GATE_HOST: ${APP_HOST}
+      DB_GATE_PORT: ${DB_PUBLISHED_PORT:-5432}
+      DB_GATE_INTERVAL: ${DB_GATE_INTERVAL:-300}
+      # auto follows the calendar; open or closed pins the state for maintenance.
+      DB_GATE_MODE: ${DB_GATE_MODE:-auto}
+    deploy:
+      resources:
+        limits:
+          memory: 32m
+          cpus: "0.1"
+
+  # Knowledge graph (docs/ARCHITECTURE.md §5.5). Ontop answers SPARQL/GeoSPARQL by
+  # rewriting it into SQL on schema kg of the course database: a virtual graph, the
+  # data stay in PostGIS. Private network only, no Traefik labels, no published port:
+  # the API is its one client (guarded proxy /api/v1/sparql/kg). Logs in as kg_reader,
+  # which can read schema kg and nothing else; deploy/kg/load-reference.sh builds both.
+  kg:
+    build:
+      context: kg
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ONTOP_DB_URL: jdbc:postgresql://db:5432/${COURSE_DB_NAME:-interop_course}?ApplicationName=interop-kg
+      ONTOP_DB_DRIVER: org.postgresql.Driver
+      ONTOP_DB_USER: kg_reader
+      ONTOP_DB_PASSWORD: ${KG_DB_PASSWORD:-}
+      ONTOP_PROPERTIES_FILE: /kg/ontop.properties
+      ONTOP_MAPPING_FILE: /kg/mapping.obda
+      ONTOP_ONTOLOGY_FILE: /kg/ontology.ttl
+      ONTOP_FACTS_FILE: /kg/facts.ttl
+      ONTOP_FACTS_FORMAT: turtle
+      # Start even when schema kg is not built yet; the first query then reports it.
+      ONTOP_LAZY_INIT: "true"
+      ONTOP_DISABLE_PORTAL_PAGE: "true"
+      ONTOP_JAVA_ARGS: -Xmx768m
+    volumes:
+      - ./kg:/kg:ro
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+          cpus: "1.0"
+    networks:
+      - internal
+
+  # Triple store: Apache Jena Fuseki with GeoSPARQL, read-only and in memory. It
+  # loads the ontology, the vocabularies and the graph Ontop materialised into
+  # ${DATA_ROOT}/kg — the same knowledge, stored as triples. Private network only;
+  # the API proxies it at /api/v1/sparql/triplestore.
+  triplestore:
+    build:
+      context: triplestore
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      JAVA_OPTS: -Xmx1536m
+    volumes:
+      - ./kg:/kg:ro
+      - ${DATA_ROOT:-/data/interop}/kg:/graph:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+          cpus: "1.0"
+    networks:
+      - internal
+
+  # MCP service «geo-kurs» (docs/ARCHITECTURE.md §5.6): tools for a language model
+  # over the knowledge graph, PostGIS (read-only role mcp_reader) and fixed geo
+  # operations. Public at https://${APP_HOST}/mcp, but only with a participant's
+  # token, which it checks with the API using MCP_SERVICE_KEY. No env_file: it gets
+  # exactly the variables below and none of the API's secrets.
+  mcp:
+    build:
+      context: ..
+      dockerfile: mcp-geo-kurs/Dockerfile
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      MCP_DB_DSN: postgresql://mcp_reader:${MCP_DB_PASSWORD:-}@db:5432/${COURSE_DB_NAME:-interop_course}
+      MCP_SERVICE_KEY: ${MCP_SERVICE_KEY:-}
+      MCP_API_URL: http://api:8000
+      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-${APP_HOST:-localhost}}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://${APP_HOST:-localhost}}
+      # The contact address in the User-Agent of its one outbound call (geo.admin.ch).
+      OPERATOR_EMAIL: ${OPERATOR_EMAIL:-}
+      KG_SPARQL_URL: http://kg:8080/sparql
+      TRIPLESTORE_SPARQL_URL: http://triplestore:3030/ds/sparql
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik_default}
+      - traefik.http.routers.interop-mcp.rule=Host(`${APP_HOST}`) && PathPrefix(`/mcp`)
+      - traefik.http.routers.interop-mcp.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.interop-mcp.tls.certresolver=${TRAEFIK_CERTRESOLVER:-le}
+      - traefik.http.routers.interop-mcp.priority=30
+      - traefik.http.routers.interop-mcp.middlewares=interop-hsts
+      - traefik.http.services.interop-mcp.loadbalancer.server.port=8000
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz').status==200 else 1)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          # The named sources live in memory (sources.py caps them per participant).
+          memory: 512m
+          cpus: "1.0"
+    networks:
+      - internal
+      - proxy
+
+  web:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik_default}
+      - traefik.http.routers.interop-web.rule=Host(`${APP_HOST}`)
+      - traefik.http.routers.interop-web.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.interop-web.tls.certresolver=${TRAEFIK_CERTRESOLVER:-le}
+      - traefik.http.routers.interop-web.priority=10
+      - traefik.http.services.interop-web.loadbalancer.server.port=80
+      # HSTS: this host is HTTPS-only from day one, so there is no mixed-content
+      # transition to worry about. Defined here, applied to the API router as well —
+      # an API-only response would otherwise ship without it.
+      - traefik.http.routers.interop-web.middlewares=interop-hsts
+      - traefik.http.middlewares.interop-hsts.headers.stsSeconds=31536000
+      - traefik.http.middlewares.interop-hsts.headers.stsIncludeSubdomains=true
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+    networks:
+      - proxy
+
+networks:
+  # Named after the project, so two installations on one host — a course server and
+  # a test copy, say — do not end up on each other's private network.
+  internal:
+    name: ${COMPOSE_PROJECT_NAME:-interop}_internal
+  proxy:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik_default}

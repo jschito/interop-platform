@@ -1,0 +1,59 @@
+# One machine, no domain, no certificate — the whole platform at http://localhost:8080.
+#
+#   python deploy/init_env.py                              # writes deploy/.env
+#   docker compose --env-file deploy/.env up -d --build
+#
+# For trying the platform out, for self-study and for preparing a course. It runs in
+# development mode: the session cookie works over plain HTTP, and an operator is
+# optional (without one the legal pages show a notice and nobody is asked to agree to
+# terms). Do not put this stack on the internet — use docker-compose.standalone.yml.
+
+services:
+  api:
+    environment:
+      ENVIRONMENT: dev
+    labels:
+      - traefik.enable=false
+
+  worker:
+    environment:
+      ENVIRONMENT: dev
+
+  mcp:
+    labels:
+      - traefik.enable=false
+
+  web:
+    labels:
+      - traefik.enable=false
+
+  # The database port stays on loopback here, so there is nothing to open and close.
+  db-gate:
+    profiles: ["db-gate"]
+
+  proxy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+      - web
+    environment:
+      SITE_ADDRESS: ":80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    ports:
+      # WEB_BIND=0.0.0.0 lets other machines on the network reach it — over plain
+      # HTTP, so only on a network you trust.
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:80"
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+    networks:
+      - proxy
+
+networks:
+  # No Traefik here: the proxy network is an ordinary bridge of this project.
+  proxy:
+    external: false
+    name: ${COMPOSE_PROJECT_NAME:-interop}_proxy

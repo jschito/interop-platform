@@ -1,0 +1,29 @@
+INTERLIS 2.4;
+
+/* Simple target model for the semantic transformation in Exercise Y.3.
+   Compared to Ilitown, the two source classes are merged into one class:
+   - the association Building <-> LandCover is flattened into the
+     optional attribute InsuranceNo
+   - the five LandCover types are generalized into four categories
+   - the label attributes (NumPos, NumOri, ...) are dropped
+   - AREA is relaxed to SURFACE (no area topology required) */
+
+MODEL Citymap(en) AT "http://www.gis.ethz.ch" VERSION "2026-08-03" =
+  IMPORTS UNQUALIFIED INTERLIS;
+  DOMAIN
+    MapCoord = COORD 2560100.00 .. 2560130.00 [m],
+                     1275500.00 .. 1275550.00 [m],
+                       ROTATION 2 -> 1;
+
+  TOPIC Landuse =
+
+    CLASS Area =
+        Geometry: MANDATORY SURFACE WITH (STRAIGHTS, ARCS)
+         VERTEX MapCoord WITHOUT OVERLAPS > 0.10;
+        Category: MANDATORY (settlement, transport, vegetation, water);
+        InsuranceNo: TEXT*8;   !! only for Category == settlement
+    END Area;
+
+  END Landuse;
+
+END Citymap.

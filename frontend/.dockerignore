@@ -1,0 +1,6 @@
+# What `COPY . .` in frontend/Dockerfile must not pick up: the image installs its
+# own dependencies with `npm ci`, and a node_modules from the host (other OS, other
+# architecture) copied over them breaks the build — and is 100 MB of context.
+node_modules
+dist
+*.tsbuildinfo

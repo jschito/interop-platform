@@ -1,0 +1,40 @@
+INTERLIS 2.3;
+
+/* Test model of the engine (backend/tests), not course material. The constructs
+   of ISOS_V2 in small: a class extended in a second topic, BAGs of structures,
+   and texts in several languages (LocalisationCH_V1.MultilingualText). Its data
+   are Sites_Test.xtf, written by hand and checked with ilivalidator. */
+
+MODEL Sites_Test (en) AT "http://www.gis.ethz.ch" VERSION "2026-11-21" =
+  IMPORTS LocalisationCH_V1, CHAdminCodes_V1, GeometryCHLV95_V1;
+
+  TOPIC Base =
+
+    STRUCTURE Canton =
+      Code : MANDATORY CHAdminCodes_V1.CHCantonCode;
+    END Canton;
+
+    STRUCTURE Municipality =
+      Name : MANDATORY LocalisationCH_V1.MultilingualText;
+    END Municipality;
+
+    CLASS Site =
+      Id : MANDATORY 1 .. 9999;
+      Name : MANDATORY LocalisationCH_V1.MultilingualText;
+      Position : MANDATORY GeometryCHLV95_V1.Coord2;
+      Cantons : BAG {1..*} OF Sites_Test.Base.Canton;
+      Municipalities : BAG {1..*} OF Sites_Test.Base.Municipality;
+    UNIQUE Id;
+    END Site;
+
+  END Base;
+
+  TOPIC Full EXTENDS Sites_Test.Base =
+
+    CLASS Site (EXTENDED) =
+      Portrait : TEXT*200;
+    END Site;
+
+  END Full;
+
+END Sites_Test.

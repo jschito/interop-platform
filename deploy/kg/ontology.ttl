@@ -1,0 +1,101 @@
+@prefix kg:   <https://interop.shackdata.com/kg/ontology#> .
+@prefix geo:  <http://www.opengis.net/ont/geosparql#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Teaching ontology of the course platform: the federal inventories of cultural
+# property (KGS) and of Swiss heritage sites (ISOS), as they come out of the course
+# database. Our own vocabulary, not an official one. Read by Ontop (mapping.obda)
+# and loaded into the triple store, so both answer the same questions.
+
+<https://interop.shackdata.com/kg/ontology> a owl:Ontology ;
+    rdfs:label "Interop course knowledge graph"@en , "Wissensgraph der Kursplattform"@de ;
+    rdfs:comment "KGS objects and ISOS sites from the course database (PostGIS), described with GeoSPARQL and SKOS. A teaching ontology, not an official one."@en .
+
+# --------------------------------------------------------------------- classes
+
+kg:CulturalProperty a owl:Class ;
+    rdfs:subClassOf geo:Feature ;
+    rdfs:label "KGS-Objekt"@de , "cultural property (KGS object)"@en ;
+    rdfs:comment "Objekt des Schweizerischen Inventars der Kulturgüter von nationaler und regionaler Bedeutung (KGS-Inventar)."@de .
+
+kg:NationalCulturalProperty a owl:Class ;
+    rdfs:subClassOf kg:CulturalProperty ;
+    rdfs:label "KGS-Objekt von nationaler Bedeutung (A)"@de , "cultural property of national importance (A)"@en .
+
+kg:EnhancedProtectionCulturalProperty a owl:Class ;
+    rdfs:subClassOf kg:NationalCulturalProperty ;
+    rdfs:label "KGS-Objekt A mit verstärktem Schutz"@de , "cultural property A under enhanced protection"@en .
+
+kg:RegionalCulturalProperty a owl:Class ;
+    rdfs:subClassOf kg:CulturalProperty ;
+    rdfs:label "KGS-Objekt von regionaler Bedeutung (B)"@de , "cultural property of regional importance (B)"@en .
+
+kg:SettlementSite a owl:Class ;
+    rdfs:subClassOf geo:Feature ;
+    rdfs:label "ISOS-Ortsbild"@de , "ISOS site"@en ;
+    rdfs:comment "Ortsbild von nationaler Bedeutung im Bundesinventar der schützenswerten Ortsbilder der Schweiz (ISOS)."@de .
+
+kg:ExtendedSettlementSite a owl:Class ;
+    rdfs:subClassOf kg:SettlementSite ;
+    rdfs:label "ISOS-Ortsbild mit Perimeter"@de , "ISOS site with perimeter"@en ;
+    rdfs:comment "Ortsbild aus dem erweiterten Datensatz (Modell ISOS_V2, Thema ISOS): mit Perimeter als Fläche."@de .
+
+kg:Canton a owl:Class ;
+    rdfs:label "Kanton"@de , "canton"@en ;
+    rdfs:comment "Kanton, identifiziert mit der IRI von ld.admin.ch (Linked Data des Bundes)."@de .
+
+geo:Feature a owl:Class .
+geo:Geometry a owl:Class .
+# Without this declaration OWL API reads rdfs:range geo:wktLiteral as a class and
+# turns geo:asWKT into an object property, which Ontop then rejects.
+geo:wktLiteral a rdfs:Datatype .
+
+# ------------------------------------------------------------------ properties
+
+# Restated from GeoSPARQL so the reasoner of Ontop and the triple store knows it.
+geo:hasGeometry a owl:ObjectProperty ; rdfs:range geo:Geometry .
+geo:hasDefaultGeometry a owl:ObjectProperty ; rdfs:subPropertyOf geo:hasGeometry .
+geo:asWKT a owl:DatatypeProperty ; rdfs:range geo:wktLiteral .
+
+kg:perimeter a owl:ObjectProperty ;
+    rdfs:subPropertyOf geo:hasGeometry ;
+    rdfs:domain kg:ExtendedSettlementSite ;
+    rdfs:label "Perimeter"@de , "perimeter"@en .
+
+kg:inventoryNumber a owl:DatatypeProperty ;
+    rdfs:domain kg:CulturalProperty ; rdfs:range xsd:integer ;
+    rdfs:label "KGS-Nummer"@de , "KGS number"@en .
+
+kg:isosId a owl:DatatypeProperty ;
+    rdfs:domain kg:SettlementSite ; rdfs:range xsd:integer ;
+    rdfs:label "ISOS-ID"@de , "ISOS id"@en .
+
+kg:municipalityName a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:label "Gemeinde"@de , "municipality"@en .
+
+kg:formerMunicipalityName a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:label "ehemalige Gemeinde"@de , "former municipality"@en .
+
+kg:canton a owl:ObjectProperty ;
+    rdfs:range kg:Canton ;
+    rdfs:label "Kanton"@de , "canton"@en .
+
+kg:category a owl:ObjectProperty ;
+    rdfs:domain kg:CulturalProperty ; rdfs:range skos:Concept ;
+    rdfs:label "KGS-Kategorie"@de , "KGS category"@en .
+
+kg:objectType a owl:ObjectProperty ;
+    rdfs:domain kg:CulturalProperty ; rdfs:range skos:Concept ;
+    rdfs:label "Objektart"@de , "object type"@en .
+
+kg:settlementCategory a owl:ObjectProperty ;
+    rdfs:domain kg:SettlementSite ; rdfs:range skos:Concept ;
+    rdfs:label "Siedlungskategorie"@de , "settlement category"@en .
+
+kg:documentation a owl:ObjectProperty ;
+    rdfs:label "Dokumentation"@de , "documentation"@en .

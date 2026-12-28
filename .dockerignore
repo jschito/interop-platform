@@ -1,0 +1,12 @@
+# Build context of the API, worker and MCP images (context: the repository root).
+# None of this is copied into an image; leaving it out keeps secrets and the local
+# database out of the build context whatever builder is used.
+.git
+**/node_modules
+**/.venv
+**/__pycache__
+frontend/dist
+deploy/.env
+deploy/*.env
+deploy/.localdata
+data

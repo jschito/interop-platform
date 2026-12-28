@@ -1,0 +1,25 @@
+# Reverse proxy of the local and the standalone stack (docker-compose.local.yml,
+# docker-compose.standalone.yml). One host name, three upstreams — the same routing
+# the Traefik labels in docker-compose.yml describe.
+#
+# SITE_ADDRESS decides the mode:
+#   :80                    plain HTTP on whatever name the machine is reached by
+#   interop.example.org    HTTPS; Caddy obtains and renews the certificate itself
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# Ignored by browsers over plain HTTP, so it is safe in the local stack too.
+	header Strict-Transport-Security "max-age=31536000"
+
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle /mcp* {
+		reverse_proxy mcp:8000
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+}

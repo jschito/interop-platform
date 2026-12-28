@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test data of the engine (backend/tests): one site of the base class, two of the
+     extended class; the second extended site lies in two municipalities. -->
+<TRANSFER xmlns="http://www.interlis.ch/INTERLIS2.3">
+<HEADERSECTION SENDER="umlt tests" VERSION="2.3">
+<MODELS>
+<MODEL NAME="Sites_Test" VERSION="2026-11-21" URI="http://www.gis.ethz.ch"></MODEL>
+</MODELS>
+</HEADERSECTION>
+<DATASECTION>
+<Sites_Test.Base BID="base">
+<Sites_Test.Base.Site TID="s1">
+<Id>1</Id>
+<Name><LocalisationCH_V1.MultilingualText><LocalisedText>
+<LocalisationCH_V1.LocalisedText><Text>Old Mill</Text></LocalisationCH_V1.LocalisedText>
+<LocalisationCH_V1.LocalisedText><Language>de</Language><Text>Alte Muehle</Text></LocalisationCH_V1.LocalisedText>
+</LocalisedText></LocalisationCH_V1.MultilingualText></Name>
+<Position><COORD><C1>2600000.000</C1><C2>1200000.000</C2></COORD></Position>
+<Cantons><Sites_Test.Base.Canton><Code>BE</Code></Sites_Test.Base.Canton></Cantons>
+<Municipalities><Sites_Test.Base.Municipality><Name><LocalisationCH_V1.MultilingualText><LocalisedText>
+<LocalisationCH_V1.LocalisedText><Text>Bern</Text></LocalisationCH_V1.LocalisedText>
+</LocalisedText></LocalisationCH_V1.MultilingualText></Name></Sites_Test.Base.Municipality></Municipalities>
+</Sites_Test.Base.Site>
+</Sites_Test.Base>
+<Sites_Test.Full BID="full">
+<Sites_Test.Full.Site TID="s2">
+<Id>2</Id>
+<Name><LocalisationCH_V1.MultilingualText><LocalisedText>
+<LocalisationCH_V1.LocalisedText><Text>Castle Hill</Text></LocalisationCH_V1.LocalisedText>
+</LocalisedText></LocalisationCH_V1.MultilingualText></Name>
+<Position><COORD><C1>2610000.000</C1><C2>1210000.000</C2></COORD></Position>
+<Cantons><Sites_Test.Base.Canton><Code>AG</Code></Sites_Test.Base.Canton></Cantons>
+<Municipalities><Sites_Test.Base.Municipality><Name><LocalisationCH_V1.MultilingualText><LocalisedText>
+<LocalisationCH_V1.LocalisedText><Text>Aarau</Text></LocalisationCH_V1.LocalisedText>
+</LocalisedText></LocalisationCH_V1.MultilingualText></Name></Sites_Test.Base.Municipality></Municipalities>
+<Portrait>A castle above the old town</Portrait>
+</Sites_Test.Full.Site>
+<Sites_Test.Full.Site TID="s3">
+<Id>3</Id>
+<Name><LocalisationCH_V1.MultilingualText><LocalisedText>
+<LocalisationCH_V1.LocalisedText><Text>Twin Villages</Text></LocalisationCH_V1.LocalisedText>
+</LocalisedText></LocalisationCH_V1.MultilingualText></Name>
+<Position><COORD><C1>2500000.000</C1><C2>1120000.000</C2></COORD></Position>
+<Cantons><Sites_Test.Base.Canton><Code>GE</Code></Sites_Test.Base.Canton></Cantons>
+<Municipalities>
+<Sites_Test.Base.Municipality><Name><LocalisationCH_V1.MultilingualText><LocalisedText>
+<LocalisationCH_V1.LocalisedText><Text>Meinier</Text></LocalisationCH_V1.LocalisedText>
+</LocalisedText></LocalisationCH_V1.MultilingualText></Name></Sites_Test.Base.Municipality>
+<Sites_Test.Base.Municipality><Name><LocalisationCH_V1.MultilingualText><LocalisedText>
+<LocalisationCH_V1.LocalisedText><Text>Choulex</Text></LocalisationCH_V1.LocalisedText>
+</LocalisedText></LocalisationCH_V1.MultilingualText></Name></Sites_Test.Base.Municipality>
+</Municipalities>
+<Portrait>Two villages that grew together</Portrait>
+</Sites_Test.Full.Site>
+</Sites_Test.Full>
+</DATASECTION>
+</TRANSFER>

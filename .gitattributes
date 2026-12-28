@@ -1,0 +1,17 @@
+# Shell scripts run inside Linux containers and on the server. A CRLF line
+# ending turns every line into a command that ends in a stray carriage return,
+# so they keep LF whatever core.autocrlf says on the machine that checks them out.
+*.sh text eol=lf
+
+# The maintainer's working notes: session logs, open items, plans. They belong to the
+# private working repository and are left out of every `git archive`, which is how the
+# public repository is made — a snapshot with a history of its own:
+#
+#   git -c core.autocrlf=false archive <release-branch> | tar -x -C <empty-folder>
+#   (shared_data/ becomes the repository interop-data and returns as a submodule)
+#   cd <empty-folder> && git init -b main && git add -A && git commit
+#
+# Nothing public may link to these files; backend/tests/test_public_snapshot.py checks it.
+docs/HANDOFF.md           export-ignore
+docs/PLAN_NEXT_SESSION.md export-ignore
+docs/WISHLIST.md          export-ignore

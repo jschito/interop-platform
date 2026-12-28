@@ -1,0 +1,57 @@
+Info: ilivalidator-1.15.0-27cd81fb0d0ef2103e7afd673a7d00dd2053763f
+Info: ili2c-5.6.8-e6f7ab6dd5cdba29afc9b24866ecb98c057d82b2
+Info: iox-ili-1.24.4-8e966a086a72e7e2990a312b1229ee5878fd5994
+Info: java.version 17.0.19
+Info: User <worker>
+Info: Start date 2026-11-21 11:23
+Info: maxMemory 1048576 KB
+Info: dataFile <<material>/exercise_data/KGS_with_errors.xtf>
+Info: pluginFolder </opt/ilivalidator/plugins>
+Info: modeldir <<material>;http://models.interlis.ch/>
+Info: lookup model <KGS_PBC_V2_2> 2.3 in repository <<material>/>
+Info: lookup model <GeometryCHLV95_V1> 2.3 in repository <<material>/>
+Info: lookup model <GeometryCHLV95_V1> 2.3 in repository <http://models.interlis.ch/>
+Info: lookup model <GeometryCHLV95_V1> 2.3 in repository <http://models.geo.admin.ch/>
+Info: lookup model <CHAdminCodes_V1> 2.3 in repository <<material>/>
+Info: lookup model <CHAdminCodes_V1> 2.3 in repository <http://models.interlis.ch/>
+Info: lookup model <CHAdminCodes_V1> 2.3 in repository <http://models.geo.admin.ch/>
+Info: lookup model <LocalisationCH_V1> 2.3 in repository <<material>/>
+Info: lookup model <LocalisationCH_V1> 2.3 in repository <http://models.interlis.ch/>
+Info: lookup model <LocalisationCH_V1> 2.3 in repository <http://models.geo.admin.ch/>
+Info: lookup model <CatalogueObjects_V1> 2.3 in repository <<material>/>
+Info: lookup model <CatalogueObjects_V1> 2.3 in repository <http://models.interlis.ch/>
+Info: lookup model <CatalogueObjects_V1> 2.3 in repository <http://models.geo.admin.ch/>
+Info: lookup model <CoordSys> 2.3 in repository <<material>/>
+Info: lookup model <CoordSys> 2.3 in repository <http://models.interlis.ch/>
+Info: lookup model <Units> 2.3 in repository <<material>/>
+Info: lookup model <Units> 2.3 in repository <http://models.interlis.ch/>
+Info: ilifile </home/worker/.ilicache/models.geo.admin.ch/CH/CHBase_Part2_LOCALISATION_V1.ili>
+Info: ilifile </home/worker/.ilicache/models.geo.admin.ch/CH/CHBase_Part3_CATALOGUEOBJECTS_V1.ili>
+Info: ilifile </home/worker/.ilicache/models.interlis.ch/refhb23/CoordSys.ili>
+Info: ilifile </home/worker/.ilicache/models.interlis.ch/refhb23/Units-20120220.ili>
+Info: ilifile </home/worker/.ilicache/models.geo.admin.ch/CH/CHBase_Part4_ADMINISTRATIVEUNITS_V1.ili>
+Info: ilifile </home/worker/.ilicache/models.geo.admin.ch/CH/CHBase_Part1_GEOMETRY_V1.ili>
+Info: ilifile <<material>/KGS_PBC_V2_2.ili>
+Info: validate data...
+Info: assume unknown external objects
+Info: first validation pass...
+Error: line 44: KGS_PBC_V2_2.KGS_Inventar.KGS_Objekt: tid KGS_NR90002: Attribute Beschreibung requires a value
+Error: line 55: KGS_PBC_V2_2.KGS_Inventar.KGS_Objekt: tid KGS_NR90003: Attribute Beschreibung requires a value
+Error: line 66: KGS_PBC_V2_2.KGS_Inventar.KGS_Objekt: tid KGS_NR90004: value C is not a member of the enumeration in attribute KGS_Kategorie
+Error: line 78: KGS_PBC_V2_2.KGS_Inventar.KGS_Objekt: tid KGS_NR90005: value 99999 is out of range in attribute Objekt_Nr
+Error: line 90: KGS_PBC_V2_2.KGS_Inventar.KGS_Objekt: tid KGS_NR90006: Attribute Punktkoordinate requires a value
+Info: second validation pass...
+Info: validate mandatory constraint KGS_PBC_V2_2.KGS_Inventar.KGS_Image.Constraint1...
+Error: line 101: KGS_PBC_V2_2.KGS_Inventar.KGS_Image: tid IMG90001: Mandatory Constraint KGS_PBC_V2_2.KGS_Inventar.KGS_Image.Constraint1 is not true.
+Info: validate target of role KGS_PBC_V2_2.KGS_Inventar.KGS_Objekt_KGS_Image.R5_KGSobj...
+Info: validate multiplicity of role KGS_PBC_V2_2.KGS_Inventar.KGS_Objekt_KGS_Image.R5_KGSobj...
+Info: validate reference attr KGS_PBC_V2_2.KGS_Codelisten.Objektarten_CatRef.Reference...
+Info: validate multiplicity of role KGS_PBC_V2_2.KGS_Inventar.KGS_Objekt_KGS_Link.R2_KGSlink...
+Info: validate multiplicity of role KGS_PBC_V2_2.KGS_Inventar.KGS_Objekt_KGS_Image.R6_KGSimage...
+Info: validate multiplicity of role KGS_PBC_V2_2.KGS_Inventar.KGS_Objekt_KGS_PDF.R4_KGSpdf...
+Info: object count 7 (structured elements 7)
+Info: <material>/exercise_data/KGS_with_errors.xtf: KGS_PBC_V2_2.KGS_Inventar BID=b001 fileVersion=06895c0ca973ab34feafea3d45811955
+Info: ?     1 objects in CLASS KGS_PBC_V2_2.KGS_Inventar.KGS_Image
+Info: ?     6 objects in CLASS KGS_PBC_V2_2.KGS_Inventar.KGS_Objekt
+Info: ...validation failed
+Info: End date 2026-11-21 11:23 validation took 00h:00m:14s.0696ms

@@ -1,0 +1,23 @@
+fastapi==0.116.1
+uvicorn[standard]==0.35.0
+asyncpg==0.30.0
+pydantic==2.11.7
+pydantic-settings==2.10.1
+python-multipart==0.0.20
+argon2-cffi==23.1.0
+cryptography==44.0.0
+pyjwt==2.10.1
+email-validator==2.2.0
+# Linked-data page: httpx for the server-side Wikidata SPARQL proxy (so the
+# browser makes no third-party request), rdflib for the "run SPARQL over your
+# own Turtle" playground.
+httpx==0.27.2
+rdflib==7.0.0
+# Course dates are Swiss calendar days. zoneinfo needs a timezone database; the
+# Debian image happens to have one, but Windows and minimal images do not, and a
+# silently missing zone would shift every course boundary.
+tzdata==2026.4
+# Semantic transformation (UMLT): geometry for the engine — building surfaces
+# from boundary lines, point-in-surface, and the GeoPackage/GML encodings. The
+# wheel bundles GEOS, so the slim API image needs no system library for it.
+shapely==2.0.6

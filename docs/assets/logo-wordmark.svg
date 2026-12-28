@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 268 64" width="268" height="64" role="img" aria-label="Interop">
+  <title>Interop</title>
+  <defs><clipPath id="interop-square"><rect x="4" y="4" width="36" height="36" rx="9"/></clipPath></defs>
+  <rect x="4" y="4" width="36" height="36" rx="9" fill="#1c7ed6"/>
+  <circle cx="40" cy="40" r="20" fill="#12b886"/>
+  <circle cx="40" cy="40" r="20" fill="#0b3b82" clip-path="url(#interop-square)"/>
+  <text x="78" y="46" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="44" font-weight="700" letter-spacing="-1" fill="#1c7ed6">interop</text>
+</svg>

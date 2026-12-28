@@ -1,0 +1,84 @@
+INTERLIS 2.3;
+
+!! Transformation model MM660/ECTN -> VM-CH, as printed in
+!! Staub (2009), appendix F, p. 233-234 (layout restored; the two-column
+!! value maps of the printed page are written one entry per line).
+
+MAPPING MODEL MMECTNtoVMCH (de) AT "www.gis.ethz.ch" VERSION "1.0" =
+IMPORTS UNQUALIFIED UMLT, DateTimeFunct;
+IMPORTS ZaehlEfz, ZaehlEfz_ECTN, VMCH_Mod;
+
+TOPIC MMECTNtoVMCH =
+
+   ACTIVITY MMECTNActivity =
+
+      TRANSFORMATION MMECTNTrafo =
+         IN mm: ZaehlEfz.ZE_MM660.EfzData;
+         IN ectn: ZaehlEfz_ECTN.ZE_ECTN.EfzECTNData;
+         OUT vmch: VMCH_Mod.VMCH_Top.VMCH;
+
+         MAP fahrzeugtypMap =
+            1 -> "Bus";
+            2 -> "Motorrad";
+            3 -> "Personenwagen";
+            4 -> "PWmitAnhaenger";
+            5 -> "Lieferwagen";
+            6 -> "LieferwagenMitAnhaenger";
+            7 -> "LieferwagenMitAufleger";
+            8 -> "Lastwagen";
+            9 -> "Lastenzug";
+            10 -> "Sattelzug";
+         END fahrzeugtypMap;
+
+         TRAFO_ACTION mm2vmch =
+            IN mm1;
+            OUT vmch1;
+            MAP fahrtrichtungMap =
+               0 -> "keine_0"; 1 -> "normal_1"; 2 -> "gegen_2"; 9 -> "beide_9";
+            END fahrtrichtungMap;
+            MAPPING
+               vmch1->Site := mm1->Site;
+               vmch1->Datum := Transformer.MMtoXmlDate(mm1->Datum);
+               vmch1->Zeit := Transformer.MMtoXmlTime(mm1->ZeitStdMin, mm1->ZeitSek, mm1->ZeitHstSek);
+               vmch1->FzTyp := ValueMapper.map(mm1->FzTyp, fahrzeugtypMap);
+               vmch1->Spur := mm1->Spur;
+               vmch1->FahrRtg := ValueMapper.map(mm1->Rtg, fahrtrichtungMap);
+               vmch1->Geschw := mm1->Geschw;
+               vmch1->FzLaenge := mm1->FzLaenge*10;
+               vmch1->AbstFroFro := mm1->AbstFrontFront;
+               vmch1->AbstHeFro := mm1->AbstHeckFront;
+               vmch1->ChassisH := mm1->Chassishoehe;
+         END mm2vmch;
+
+         TRAFO_ACTION ectn2vmch =
+            IN ectn1;
+            OUT vmch2;
+            MAP fahrtrichtungMap =
+               "TRUE" -> "normal_1"; "FALSE" -> "gegen_2";
+            END fahrtrichtungMap;
+            MAPPING
+               vmch2->Datum := Transformer.ECTNtoXmlDate(ectn1->Datum);
+               vmch2->Zeit := Transformer.ECTNtoXmlTime(ectn1->ZeitStdMinSek, ectn1->ZeitMilliSek);
+               vmch2->FzTyp := ValueMapper.map(ectn1->Kategorie, fahrzeugtypMap);
+               vmch2->Spur := ectn1 -> Spur;
+               vmch2->FahrRtg := ValueMapper.map(ectn1->Fahrtrichtg, fahrtrichtungMap);
+               vmch2->Geschw := ectn1->Geschwindkt*3.6;
+               vmch2->FzLaenge := ectn1->Laenge;
+               vmch2->FzHoehe := ectn1->Hoehe;
+               vmch2->FzBreite := ectn1->Breite;
+               vmch2->AnzGefGutSchi := ectn1->AnzGefGutSchi;
+         END ectn2vmch;
+
+         CONTROLFLOW
+            START_FLOW --- mm2vmch;
+            mm2vmch --- ectn2vmch;
+            ectn2vmch --- END_FLOW;
+         DATAFLOW
+            mm --- mm2vmch.mm1;
+            mm2vmch.vmch1 --- vmch;
+            ectn --- ectn2vmch.ectn1;
+            ectn2vmch.vmch2 --- vmch;
+      END MMECTNTrafo; !! of Transformation
+   END MMECTNActivity; !! of Activity
+END MMECTNtoVMCH;  !! of Topic
+END MMECTNtoVMCH.

@@ -1,0 +1,64 @@
+cff-version: 1.2.0
+message: >-
+  If you use this platform in teaching or research, please cite it as below. Please
+  also cite the original work on UMLT and the mdWFS that it implements; see the
+  references and ACKNOWLEDGEMENTS.md.
+type: software
+title: "Interop: an open learning platform for geodata interoperability with INTERLIS"
+abstract: >-
+  A web platform for teaching the interoperability of geodata: personal PostGIS
+  access, INTERLIS import, validation and model diagrams, format conversion, a
+  semantic transformation between INTERLIS models (UMLT, mdWFS), OGC services,
+  linked data and tools for language models. Every job shows the command behind it,
+  to run on one's own machine.
+authors:
+  - family-names: Schito
+    given-names: Joram
+repository-code: "https://github.com/jschito/interop-platform"
+url: "https://interop.shackdata.com"
+license: MIT
+keywords:
+  - INTERLIS
+  - interoperability
+  - geodata
+  - semantic transformation
+  - UMLT
+  - mdWFS
+  - PostGIS
+  - teaching
+references:
+  - type: thesis
+    authors:
+      - family-names: Staub
+        given-names: Peter
+    title: >-
+      Über das Potenzial und die Grenzen der semantischen Interoperabilität von
+      Geodaten: ein operationelles Verfahren zur Nutzung verteilter Systeme in
+      Geodaten-Infrastrukturen
+    thesis-type: "Doctoral thesis (Diss. ETH Nr. 18201)"
+    institution:
+      name: ETH Zürich
+    year: 2009
+  - type: thesis
+    authors:
+      - family-names: Fichtinger
+        given-names: Astrid
+    title: >-
+      Semantische Transformation im Kontext von INSPIRE – dargestellt am Beispiel der
+      grenzüberschreitenden Bodenseeregion
+    thesis-type: "Doctoral thesis"
+    institution:
+      name: Technische Universität München
+    year: 2011
+  - type: conference-paper
+    authors:
+      - family-names: Donaubauer
+        given-names: Andreas
+      - family-names: Straub
+        given-names: Florian
+      - family-names: Schilcher
+        given-names: Matthäus
+    title: "mdWFS: A Concept of Web-enabling Semantic Transformation"
+    conference:
+      name: "10th AGILE International Conference on Geographic Information Science"
+    year: 2007

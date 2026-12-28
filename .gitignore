@@ -1,0 +1,65 @@
+# IDE
+/.idea
+.vscode/
+
+# Logs
+*.log
+*.log.err
+# …except captured tool output used as a test fixture: the parser is tested
+# against real ilivalidator output, so that file is source, not noise.
+!backend/tests/fixtures/*.log
+
+# Credentials (WICHTIG!)
+*.env
+!.env.example
+!scripts/config.env.template
+!docs/USER_config.env.template
+**/user_credentials.csv
+
+# User-generated files
+courses/*/env_files/*.env
+courses/*/logs/
+
+# User packages (generierte ZIPs für Teilnehmer)
+/user_packages
+
+# Archive (alte Dateien, Debugging-Docs)
+/archive
+/docs/archive
+
+# Original project folders
+/IAT25
+/CASRIS25
+/INTEROP25
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Node / frontend build
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Deployment secrets. The rule "*.env" above does not cover a bare ".env",
+# and deploy/.env holds every secret of the stack.
+deploy/.env
+deploy/*.env
+!deploy/.env.example
+
+# Local runtime data (uploads, job outputs, database volume).
+# DATA_ROOT is relative to the compose file, so a local run puts a complete
+# PostgreSQL cluster — including course data and generated passwords — under
+# deploy/.localdata. It must never be committed.
+/data/
+.localdata/
+deploy/.localdata/
+

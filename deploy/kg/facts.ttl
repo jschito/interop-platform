@@ -1,0 +1,82 @@
+@prefix kg:   <https://interop.shackdata.com/kg/ontology#> .
+@prefix voc:  <https://interop.shackdata.com/kg/vocab/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ch:   <https://ld.admin.ch/canton/> .
+
+# Static facts of the knowledge graph: the KGS categories as a small SKOS hierarchy,
+# the concept schemes, and the cantons. Ontop serves them next to the mapped data
+# (ONTOP_FACTS_FILE); the triple store loads the same file.
+
+# ------------------------------------------------------------- KGS categories
+# INTERLIS: KGS_Kategorie : (A (A, verstaerkter_Schutz), B). The objects carry the
+# leaf (A.A, A.verstaerkter_Schutz or B); A is the common broader concept.
+
+voc:kgs-category a skos:ConceptScheme ;
+    skos:prefLabel "KGS-Kategorien"@de , "catégories PBC"@fr , "KGS categories"@en ;
+    skos:hasTopConcept <https://interop.shackdata.com/kg/vocab/kgs-category/A> ,
+                       <https://interop.shackdata.com/kg/vocab/kgs-category/B> .
+
+<https://interop.shackdata.com/kg/vocab/kgs-category/A> a skos:Concept ;
+    skos:inScheme voc:kgs-category ; skos:topConceptOf voc:kgs-category ;
+    skos:notation "A" ;
+    skos:prefLabel "Objekt von nationaler Bedeutung"@de , "objet d'importance nationale"@fr , "object of national importance"@en .
+
+<https://interop.shackdata.com/kg/vocab/kgs-category/A.A> a skos:Concept ;
+    skos:inScheme voc:kgs-category ;
+    skos:broader <https://interop.shackdata.com/kg/vocab/kgs-category/A> ;
+    skos:notation "A.A" ;
+    skos:prefLabel "national"@de , "national"@fr , "national"@en .
+
+<https://interop.shackdata.com/kg/vocab/kgs-category/A.verstaerkter_Schutz> a skos:Concept ;
+    skos:inScheme voc:kgs-category ;
+    skos:broader <https://interop.shackdata.com/kg/vocab/kgs-category/A> ;
+    skos:notation "A.verstaerkter_Schutz" ;
+    skos:prefLabel "national, verstärkter Schutz"@de , "national, protection renforcée"@fr , "national, enhanced protection"@en .
+
+<https://interop.shackdata.com/kg/vocab/kgs-category/B> a skos:Concept ;
+    skos:inScheme voc:kgs-category ; skos:topConceptOf voc:kgs-category ;
+    skos:notation "B" ;
+    skos:prefLabel "Objekt von regionaler Bedeutung"@de , "objet d'importance régionale"@fr , "object of regional importance"@en .
+
+# ---------------------------------------------------- schemes filled by Ontop
+
+voc:kgs-object-type a skos:ConceptScheme ;
+    skos:prefLabel "KGS-Objektarten"@de , "types d'objets PBC"@fr , "KGS object types"@en ;
+    rdfs:comment "Katalog Objektarten des Modells KGS_PBC_V2_2; die Begriffe selbst kommen aus der Datenbank."@de .
+
+voc:isos-settlement-category a skos:ConceptScheme ;
+    skos:prefLabel "ISOS-Siedlungskategorien"@de , "catégories d'agglomérations ISOS"@fr , "ISOS settlement categories"@en ;
+    rdfs:comment "Katalog SiedKatListe des Modells ISOS_V2; die Begriffe selbst kommen aus der Datenbank."@de .
+
+# --------------------------------------------------------------------- cantons
+# The IRIs are those of the federal linked data service (ld.admin.ch), numbered as
+# by the Federal Statistical Office. Linking to them is what makes the graph
+# "linked": a federated query can fetch names, boundaries or municipalities there.
+
+ch:1  a kg:Canton ; skos:notation "ZH" ; rdfs:label "Zürich"@de .
+ch:2  a kg:Canton ; skos:notation "BE" ; rdfs:label "Bern"@de .
+ch:3  a kg:Canton ; skos:notation "LU" ; rdfs:label "Luzern"@de .
+ch:4  a kg:Canton ; skos:notation "UR" ; rdfs:label "Uri"@de .
+ch:5  a kg:Canton ; skos:notation "SZ" ; rdfs:label "Schwyz"@de .
+ch:6  a kg:Canton ; skos:notation "OW" ; rdfs:label "Obwalden"@de .
+ch:7  a kg:Canton ; skos:notation "NW" ; rdfs:label "Nidwalden"@de .
+ch:8  a kg:Canton ; skos:notation "GL" ; rdfs:label "Glarus"@de .
+ch:9  a kg:Canton ; skos:notation "ZG" ; rdfs:label "Zug"@de .
+ch:10 a kg:Canton ; skos:notation "FR" ; rdfs:label "Freiburg"@de .
+ch:11 a kg:Canton ; skos:notation "SO" ; rdfs:label "Solothurn"@de .
+ch:12 a kg:Canton ; skos:notation "BS" ; rdfs:label "Basel-Stadt"@de .
+ch:13 a kg:Canton ; skos:notation "BL" ; rdfs:label "Basel-Landschaft"@de .
+ch:14 a kg:Canton ; skos:notation "SH" ; rdfs:label "Schaffhausen"@de .
+ch:15 a kg:Canton ; skos:notation "AR" ; rdfs:label "Appenzell Ausserrhoden"@de .
+ch:16 a kg:Canton ; skos:notation "AI" ; rdfs:label "Appenzell Innerrhoden"@de .
+ch:17 a kg:Canton ; skos:notation "SG" ; rdfs:label "St. Gallen"@de .
+ch:18 a kg:Canton ; skos:notation "GR" ; rdfs:label "Graubünden"@de .
+ch:19 a kg:Canton ; skos:notation "AG" ; rdfs:label "Aargau"@de .
+ch:20 a kg:Canton ; skos:notation "TG" ; rdfs:label "Thurgau"@de .
+ch:21 a kg:Canton ; skos:notation "TI" ; rdfs:label "Tessin"@de .
+ch:22 a kg:Canton ; skos:notation "VD" ; rdfs:label "Waadt"@de .
+ch:23 a kg:Canton ; skos:notation "VS" ; rdfs:label "Wallis"@de .
+ch:24 a kg:Canton ; skos:notation "NE" ; rdfs:label "Neuenburg"@de .
+ch:25 a kg:Canton ; skos:notation "GE" ; rdfs:label "Genf"@de .
+ch:26 a kg:Canton ; skos:notation "JU" ; rdfs:label "Jura"@de .

@@ -1,0 +1,93 @@
+[PrefixDeclaration]
+:		https://interop.shackdata.com/kg/
+kg:		https://interop.shackdata.com/kg/ontology#
+geo:		http://www.opengis.net/ont/geosparql#
+skos:		http://www.w3.org/2004/02/skos/core#
+rdfs:		http://www.w3.org/2000/01/rdf-schema#
+xsd:		http://www.w3.org/2001/XMLSchema#
+
+[MappingDeclaration] @collection [[
+mappingId	kgs-object
+target		:kgs/{inventory_number} a kg:CulturalProperty ; rdfs:label {name}@de ; kg:inventoryNumber {inventory_number}^^xsd:integer ; kg:municipalityName {municipality}^^xsd:string ; kg:category :vocab/kgs-category/{category_code} ; geo:hasDefaultGeometry :kgs/{inventory_number}/geometry .
+source		SELECT inventory_number, name, municipality, category_code FROM kg.cultural_property
+
+mappingId	kgs-object-former-municipality
+target		:kgs/{inventory_number} kg:formerMunicipalityName {former_municipality}^^xsd:string .
+source		SELECT inventory_number, former_municipality FROM kg.cultural_property WHERE former_municipality IS NOT NULL
+
+mappingId	kgs-object-short-text
+target		:kgs/{inventory_number} rdfs:comment {short_text}@de .
+source		SELECT inventory_number, short_text FROM kg.cultural_property WHERE short_text IS NOT NULL
+
+mappingId	kgs-object-canton
+target		:kgs/{inventory_number} kg:canton <https://ld.admin.ch/canton/{canton_bfs}> .
+source		SELECT inventory_number, canton_bfs FROM kg.cultural_property WHERE canton_bfs IS NOT NULL
+
+mappingId	kgs-object-class-a
+target		:kgs/{inventory_number} a kg:NationalCulturalProperty .
+source		SELECT inventory_number FROM kg.cultural_property WHERE category_code = 'A.A'
+
+mappingId	kgs-object-class-a-enhanced
+target		:kgs/{inventory_number} a kg:EnhancedProtectionCulturalProperty .
+source		SELECT inventory_number FROM kg.cultural_property WHERE category_code = 'A.verstaerkter_Schutz'
+
+mappingId	kgs-object-class-b
+target		:kgs/{inventory_number} a kg:RegionalCulturalProperty .
+source		SELECT inventory_number FROM kg.cultural_property WHERE category_code = 'B'
+
+mappingId	kgs-object-geometry
+target		:kgs/{inventory_number}/geometry a geo:Geometry ; geo:asWKT {wkt}^^geo:wktLiteral .
+source		SELECT inventory_number, ST_AsText(geom, 7) AS wkt FROM kg.cultural_property
+
+mappingId	kgs-object-type
+target		:kgs/{inventory_number} kg:objectType :vocab/kgs-object-type/{code} .
+source		SELECT inventory_number, code FROM kg.cultural_property_object_type
+
+mappingId	kgs-object-type-concept
+target		:vocab/kgs-object-type/{code} a skos:Concept ; skos:inScheme :vocab/kgs-object-type ; skos:notation {code}^^xsd:string ; skos:prefLabel {label_de}@de , {label_fr}@fr , {label_it}@it .
+source		SELECT code, label_de, label_fr, label_it FROM kg.kgs_object_type
+
+mappingId	isos-site
+target		:isos/{site_id} a kg:SettlementSite ; rdfs:label {name}@de ; kg:isosId {site_id}^^xsd:integer ; geo:hasDefaultGeometry :isos/{site_id}/point .
+source		SELECT site_id, name FROM kg.settlement_site
+
+mappingId	isos-site-label-fr
+target		:isos/{site_id} rdfs:label {name_fr}@fr .
+source		SELECT site_id, name_fr FROM kg.settlement_site WHERE name_fr IS NOT NULL AND name_fr <> name
+
+mappingId	isos-site-label-it
+target		:isos/{site_id} rdfs:label {name_it}@it .
+source		SELECT site_id, name_it FROM kg.settlement_site WHERE name_it IS NOT NULL AND name_it <> name
+
+mappingId	isos-site-extended
+target		:isos/{site_id} a kg:ExtendedSettlementSite .
+source		SELECT site_id FROM kg.settlement_site WHERE is_extended = TRUE
+
+mappingId	isos-site-category
+target		:isos/{site_id} kg:settlementCategory :vocab/isos-settlement-category/{category_code} .
+source		SELECT site_id, category_code FROM kg.settlement_site WHERE category_code IS NOT NULL
+
+mappingId	isos-site-url
+target		:isos/{site_id} kg:documentation <{url}> .
+source		SELECT site_id, url FROM kg.settlement_site WHERE url LIKE 'https://%'
+
+mappingId	isos-site-point
+target		:isos/{site_id}/point a geo:Geometry ; geo:asWKT {wkt}^^geo:wktLiteral .
+source		SELECT site_id, ST_AsText(geom, 7) AS wkt FROM kg.settlement_site WHERE geom IS NOT NULL
+
+mappingId	isos-site-perimeter
+target		:isos/{site_id} kg:perimeter :isos/{site_id}/perimeter . :isos/{site_id}/perimeter a geo:Geometry ; geo:asWKT {wkt}^^geo:wktLiteral .
+source		SELECT site_id, ST_AsText(geom, 7) AS wkt FROM kg.settlement_site_perimeter
+
+mappingId	isos-site-canton
+target		:isos/{site_id} kg:canton <https://ld.admin.ch/canton/{canton_bfs}> .
+source		SELECT site_id, canton_bfs FROM kg.settlement_site_canton WHERE canton_bfs IS NOT NULL
+
+mappingId	isos-site-municipality
+target		:isos/{site_id} kg:municipalityName {municipality}^^xsd:string .
+source		SELECT site_id, municipality FROM kg.settlement_site_municipality
+
+mappingId	isos-settlement-category-concept
+target		:vocab/isos-settlement-category/{code} a skos:Concept ; skos:inScheme :vocab/isos-settlement-category ; skos:notation {code}^^xsd:string ; skos:prefLabel {label_de}@de , {label_fr}@fr , {label_it}@it .
+source		SELECT code, label_de, label_fr, label_it FROM kg.isos_settlement_category
+]]

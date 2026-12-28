@@ -1,0 +1,119 @@
+# Worker image: the same application code on a base that actually has the tools.
+# Build context is the repository root:
+#   docker build -f backend/Dockerfile.worker .
+#
+# ghcr.io/osgeo/gdal ships ogr2ogr with the full driver set already compiled;
+# building GDAL from Debian packages gives an older version and a fatter image.
+FROM ghcr.io/osgeo/gdal:ubuntu-small-3.10.0
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    DEBIAN_FRONTEND=noninteractive
+
+# ili2pg is a Java tool; the headless JRE is all it needs.
+ARG ILI2PG_VERSION=5.3.1
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        python3-pip python3-venv openjdk-17-jre-headless unzip curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Pinned, not "latest": the flag set in services/tools.py produces a specific table
+# layout, and a silent ili2pg upgrade would change what the exercises see.
+#
+# The whole archive is extracted, not just the jar: ili2pg-<v>.jar is a thin
+# launcher whose manifest Class-Path lists libs/*.jar relative to its own
+# directory. Unpacking the jar on its own yields a NoClassDefFoundError on the
+# first import instead of at build time.
+RUN mkdir -p /opt/ili2pg \
+    && curl -fsSL -o /tmp/ili2pg.zip \
+        "https://downloads.interlis.ch/ili2pg/ili2pg-${ILI2PG_VERSION}.zip" \
+    && unzip -q /tmp/ili2pg.zip -d /opt/ili2pg \
+    && ln -s "/opt/ili2pg/ili2pg-${ILI2PG_VERSION}.jar" /opt/ili2pg/ili2pg.jar \
+    && rm /tmp/ili2pg.zip \
+    # Fail the build, not a participant's job, if the classpath is incomplete.
+    && java -jar /opt/ili2pg/ili2pg.jar --help > /tmp/ili2pg-help.txt 2>&1 \
+    && grep -q -- '--schemaimport' /tmp/ili2pg-help.txt \
+    && rm /tmp/ili2pg-help.txt
+
+# ilivalidator checks a transfer file against its model without touching a
+# database. Pinned for the same reason as ili2pg: the findings a participant
+# sees — and the hint texts written against them — must not change mid-course.
+#
+# Verify the pin against https://downloads.interlis.ch/ilivalidator/ before
+# bumping it; the build fails loudly on an unknown version rather than shipping
+# an image whose validator is missing.
+#
+# 1.15.0 is the newest release as of 2026-08-04 (checked against the download
+# index). Bump deliberately and between courses, never during one: the hint
+# patterns in db/migrations/002_validation.sql are written against the message
+# wording of this version.
+ARG ILIVALIDATOR_VERSION=1.15.0
+RUN mkdir -p /opt/ilivalidator \
+    && curl -fsSL -o /tmp/ilivalidator.zip \
+        "https://downloads.interlis.ch/ilivalidator/ilivalidator-${ILIVALIDATOR_VERSION}.zip" \
+    && unzip -q /tmp/ilivalidator.zip -d /opt/ilivalidator \
+    && ln -s "/opt/ilivalidator/ilivalidator-${ILIVALIDATOR_VERSION}.jar" \
+        /opt/ilivalidator/ilivalidator.jar \
+    && rm /tmp/ilivalidator.zip \
+    # Same smoke test as above: an incomplete classpath must fail the build, not
+    # a participant's first upload.
+    && java -jar /opt/ilivalidator/ilivalidator.jar --help > /tmp/iliv-help.txt 2>&1 \
+    && grep -q -- '--modeldir' /tmp/iliv-help.txt \
+    && rm /tmp/iliv-help.txt
+
+# ili2gpkg is ili2db with a GeoPackage file behind it. It is the one-to-one
+# processor on both sides of the semantic transformation (services/umlt): no
+# seat, no schema, one file per job. Pinned like ili2pg and for the same reason
+# — the table layout it derives from a model is what the UMLT engine reads and
+# writes, and the test fixtures in backend/tests/fixtures/umlt were captured
+# from this version. After a bump: scripts/make_umlt_test_fixtures.py, and read
+# the diff.
+ARG ILI2GPKG_VERSION=5.4.0
+RUN mkdir -p /opt/ili2gpkg     && curl -fsSL -o /tmp/ili2gpkg.zip         "https://downloads.interlis.ch/ili2gpkg/ili2gpkg-${ILI2GPKG_VERSION}.zip"     && unzip -q /tmp/ili2gpkg.zip -d /opt/ili2gpkg     && if [ ! -f /opt/ili2gpkg/ili2gpkg.jar ]; then          ln -s "/opt/ili2gpkg/ili2gpkg-${ILI2GPKG_VERSION}.jar" /opt/ili2gpkg/ili2gpkg.jar;        fi     && rm /tmp/ili2gpkg.zip     && java -jar /opt/ili2gpkg/ili2gpkg.jar --help > /tmp/ili2gpkg-help.txt 2>&1     && grep -q -- '--ILIGML20' /tmp/ili2gpkg-help.txt     && rm /tmp/ili2gpkg-help.txt
+
+# ili2c compiles an INTERLIS model to the IlisMeta16 metamodel (.imd), which is
+# the input ili2py needs. Pinned like the others; the flag set that produces the
+# IMD16 (-oIMD16) must not drift. Verify against downloads.interlis.ch before a bump.
+ARG ILI2C_VERSION=5.6.6
+# The ili2c zip already contains ili2c.jar at its root (a thin launcher whose
+# Class-Path points at the libs/ unpacked beside it), so no symlink is made.
+RUN mkdir -p /opt/ili2c \
+    && curl -fsSL -o /tmp/ili2c.zip \
+        "https://downloads.interlis.ch/ili2c/ili2c-${ILI2C_VERSION}.zip" \
+    && unzip -q /tmp/ili2c.zip -d /opt/ili2c \
+    && rm /tmp/ili2c.zip \
+    && test -f /opt/ili2c/ili2c.jar \
+    && java -jar /opt/ili2c/ili2c.jar --help > /tmp/ili2c-help.txt 2>&1 \
+    && grep -qi 'interlis' /tmp/ili2c-help.txt \
+    && rm /tmp/ili2c-help.txt
+
+# ili2py renders an IMD16 metamodel to a UML-style diagram (mermaid) — the model
+# visualisation for the "Linked Data / ontologies" teaching thread. It is a
+# self-contained PyInstaller binary (v0.0.1, experimental, from the FHNW Windisch
+# workshop). Pinned to an exact commit AND verified by SHA-256, because it is not
+# an official release and the raw URL could otherwise change under us.
+ARG ILI2PY_SHA=743179e16731f7d49c95eabe17f1b174ab34fa1c
+ARG ILI2PY_SHA256=20c964ea443050fb671e3149412c92af322c250a094fedcd4370928dda7c0e43
+RUN mkdir -p /opt/ili2py \
+    && curl -fsSL -o /opt/ili2py/ili2py \
+        "https://raw.githubusercontent.com/moflexch/awt5_windisch/${ILI2PY_SHA}/ws3_ili2py/ili2py-linux" \
+    && echo "${ILI2PY_SHA256}  /opt/ili2py/ili2py" | sha256sum -c - \
+    && chmod +x /opt/ili2py/ili2py \
+    && /opt/ili2py/ili2py --version > /tmp/ili2py-v.txt 2>&1 \
+    && grep -qi 'ili2py' /tmp/ili2py-v.txt \
+    && rm /tmp/ili2py-v.txt
+
+WORKDIR /app
+
+COPY backend/requirements.txt ./
+RUN pip install --no-cache-dir --break-system-packages -r requirements.txt
+
+COPY backend/app ./app
+COPY db/migrations ./migrations
+
+# Conversions run as an unprivileged user; the tools reach the database with the
+# participant's own credentials, so nothing here needs elevated rights.
+RUN useradd --create-home --uid 10001 worker \
+    && mkdir -p /data && chown worker:worker /data
+USER worker
+
+CMD ["python3", "-m", "app.worker"]

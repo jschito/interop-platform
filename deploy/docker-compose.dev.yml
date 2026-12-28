@@ -1,0 +1,48 @@
+# Development overlay — no reverse proxy, no TLS, ports on localhost.
+#
+#   python deploy/init_env.py --dev                        # writes deploy/.env
+#   docker compose --env-file deploy/.env up -d --build
+#
+# The SPA is not built here: run `npm run dev` in frontend/ and let Vite proxy
+# /api to localhost:8000 (see vite.config.ts). To just use the platform on one
+# machine, take docker-compose.local.yml instead.
+
+services:
+  # The database port is published by the base file via HOST_BIND/DB_PUBLISHED_PORT.
+  # Do not repeat it here: compose *merges* ports lists rather than replacing them,
+  # so a second mapping is additive and collides with the first.
+  # Set DB_PUBLISHED_PORT=55432 in deploy/.env if a local PostgreSQL owns 5432.
+
+  api:
+    environment:
+      ENVIRONMENT: dev
+      ALLOWED_ORIGINS: http://localhost:5173
+    ports:
+      # Override API_DEV_PORT in deploy/.env if something already owns 8000, and
+      # point Vite at it with VITE_DEV_API=http://localhost:<port>.
+      - "127.0.0.1:${API_DEV_PORT:-8000}:8000"
+    labels:
+      - traefik.enable=false
+    networks:
+      - internal
+
+  worker:
+    environment:
+      ENVIRONMENT: dev
+
+  web:
+    # Vite serves the frontend in development.
+    profiles: ["never"]
+
+  # The database port stays on loopback here, so there is nothing to open and close.
+  db-gate:
+    profiles: ["db-gate"]
+
+networks:
+  # On a server this is Traefik's shared network and must already exist. Locally
+  # there is no Traefik, so redeclare it as an ordinary compose-managed bridge —
+  # otherwise `up` fails with "network traefik_default declared as external, but
+  # could not be found" and a fresh clone needs a manual `docker network create`.
+  proxy:
+    external: false
+    name: ${COMPOSE_PROJECT_NAME:-interop}_proxy

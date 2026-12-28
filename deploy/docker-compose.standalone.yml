@@ -1,0 +1,60 @@
+# Your own server, nothing else needed: a bundled Caddy terminates HTTPS for APP_HOST
+# and obtains the certificate by itself.
+#
+#   python deploy/init_env.py --server interop.example.org   # writes deploy/.env
+#   # fill in OPERATOR_* in deploy/.env, then:
+#   docker compose --env-file deploy/.env up -d --build
+#
+# Needs: a DNS record for APP_HOST that points at this machine, and ports 80 and 443
+# reachable from the internet (docs/DNS_AND_EXPOSURE.md). If the host already runs a
+# Traefik, leave this file out and use docker-compose.yml alone.
+
+services:
+  api:
+    labels:
+      - traefik.enable=false
+
+  mcp:
+    labels:
+      - traefik.enable=false
+
+  web:
+    labels:
+      - traefik.enable=false
+
+  proxy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+      - web
+    environment:
+      SITE_ADDRESS: ${APP_HOST:?set APP_HOST in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificates and the ACME account. Losing them costs a new issuance, and
+      # Let's Encrypt rate-limits those — hence a volume, not the container layer.
+      - caddy_data:/data
+      - caddy_config:/config
+    ports:
+      # Let's Encrypt reaches the server on 80 and 443; change these only if
+      # something in front of this host maps the standard ports onto others.
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+    networks:
+      - proxy
+
+networks:
+  # No Traefik here: the proxy network is an ordinary bridge of this project.
+  proxy:
+    external: false
+    name: ${COMPOSE_PROJECT_NAME:-interop}_proxy
+
+volumes:
+  caddy_data:
+  caddy_config:
