@@ -48,7 +48,7 @@ def test_the_working_notes_are_left_out_of_the_snapshot():
 # server is built is nobody's business and no help to anyone who runs their own.
 INSTALLATION_DETAILS = re.compile(
     r'\bDMZ\b|supernas|ikgpgis|bookstack|home ?lab|private (infrastructure )?(runbook|documentation)'
-    r'|hardening doc|\b(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\.\d{1,3}\b',
+    r'|hardening doc|\b(?!(?:10\.0\.0\.0/8|172\.16\.0\.0/12|192\.168\.0\.0/16)\b)(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b',
     re.IGNORECASE,
 )
 # Addresses that are test data: the proxy's own tests refuse exactly these.

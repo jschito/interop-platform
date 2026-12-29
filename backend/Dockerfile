@@ -22,4 +22,8 @@ RUN useradd --create-home --uid 10001 appuser
 USER appuser
 
 EXPOSE 8000
+# Behind the reverse proxy every request comes from the proxy's address. The client's own is
+# in X-Forwarded-For, which uvicorn believes only from the networks named here: the private
+# ones, where the proxy is. Without this, all visitors share one rate limit.
+ENV FORWARDED_ALLOW_IPS=127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

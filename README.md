@@ -175,13 +175,15 @@ python deploy/init_env.py
 docker compose --env-file deploy/.env up -d --build      # the first build takes several minutes
 ```
 
-Open <http://localhost:8080>. There is no sign-in, no course and no key: your database, the
+Open the address the script printed, normally <http://localhost:8080>. There is no sign-in, no course and no key: your database, the
 INTERLIS tools, the validator and the example data are ready. Load the
 [federal data](#federal-data-for-the-exercises) once for the exercises that use it. Only the
 knowledge graph needs [one more step](#knowledge-graph-and-mcp-server-optional).
 
-- **A port is taken?** `python deploy/init_env.py --web-port 8090 --db-port 55432`.
-- **QGIS, pgAdmin, `psql`** reach the database at `localhost`, port 5432, with
+- **A port is taken?** The script then picks the next free one and prints the address to open.
+  To choose yourself: `python deploy/init_env.py --web-port 8090 --db-port 55432`.
+- **QGIS, pgAdmin, `psql`** reach the database at `localhost`, port 5432 (or the one the
+  script named), with
   `sslmode=require` (the certificate is self-signed, so not `verify-full`).
 - **No Python?** `docker run --rm -v "$PWD:/w" -w /w python:3.12-alpine python deploy/init_env.py`
   writes the same file.
@@ -440,8 +442,9 @@ PostGIS server is the course content), so the model is built around that:
   secrets.
 - **No argument injection.** Model, dataset and layer names are validated and can
   never begin with `-`; every command is an argument list, never a shell string.
-- **Abuse limits.** Per-IP rate limits on login, registration, seat claim and the
-  anonymous consent endpoint; a per-user hourly cap on validation; argon2 password
+- **Abuse limits.** Failed sign-ins, registrations and seat claims are limited per account
+  and per address; successful ones cost nothing, so a class behind one router is not locked
+  out. Further: a limit on the anonymous consent endpoint; a per-user hourly cap on validation; argon2 password
   hashing runs off the event loop so a burst of logins cannot stall the API.
 - **Headers.** Strict CSP, `X-Frame-Options: DENY`, `nosniff` and HSTS on both the
   SPA and the API. Scripts, styles, fonts and the map library are all served from this

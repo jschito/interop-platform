@@ -11,12 +11,11 @@ import logging
 from datetime import date
 
 import asyncpg
-from starlette.concurrency import run_in_threadpool
 
 from app.config import Settings
 from app.db import app_pool, course_pool
 from app.schemas import CourseCreate
-from app.security import audit, encrypt_secret, generate_db_password, hash_password
+from app.security import audit, encrypt_secret, generate_db_password, hash_password, password_work
 from app.services import provisioning
 
 log = logging.getLogger('interop.course_admin')
@@ -51,7 +50,7 @@ async def update_course(
     # argon2 is deliberately slow; keep it off the event loop.
     key_hash: str | None = None
     if enrollment_key:
-        key_hash = await run_in_threadpool(hash_password, enrollment_key)
+        key_hash = await password_work(hash_password, enrollment_key)
 
     async with app_pool().acquire() as conn, conn.transaction():
         course = await conn.fetchrow('SELECT * FROM course WHERE code = $1 FOR UPDATE', code)

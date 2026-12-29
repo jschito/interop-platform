@@ -72,6 +72,7 @@ On your own machine there is nothing to fill in. On a server, these are yours:
 | `BOOTSTRAP_ADMIN_EMAIL` | Sign-in of the first administrator | `you@example.org` |
 | `DATA_ROOT` | Folder for the database, uploads and results: the one to back up | `/data/interop` |
 | `HOST_BIND` | `127.0.0.1`: the database is reachable from the server only. `0.0.0.0`: participants can connect while a course runs, see [DNS_AND_EXPOSURE.md](DNS_AND_EXPOSURE.md) | `127.0.0.1` |
+| `WORKER_REPLICAS` | How many imports, conversions and validations run at the same time; the others wait in a queue. Importing the KGS inventory (schema, catalogue, data) takes about 50 seconds of one worker, so 30 participants with 2 workers need about 13 minutes until the last one is done. Each worker may use 3 GB of memory and 2 CPUs | `2` |
 
 **Generated for you; do not edit:** `POSTGRES_SUPERUSER_PASSWORD`, `APP_DB_PASSWORD`,
 `KG_DB_PASSWORD`, `MCP_DB_PASSWORD`, `MCP_SERVICE_KEY`, `JWT_SECRET`,

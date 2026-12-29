@@ -30,6 +30,7 @@ import base64
 import os
 import re
 import secrets
+import socket
 import string
 import sys
 from pathlib import Path
@@ -171,6 +172,18 @@ def find_problems(env: dict[str, str]) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
+def in_use(port: int) -> bool:
+    """Does a program on this machine already listen on the port?"""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.settimeout(0.5)
+        return probe.connect_ex(('127.0.0.1', port)) == 0
+
+
+def free_port(wanted: int) -> int:
+    """The port itself, or the next one nothing listens on."""
+    return next((p for p in range(wanted, min(wanted + 100, 65536)) if not in_use(p)), wanted)
+
+
 def data_present() -> bool:
     return (DATA / 'README.md').is_file()
 
@@ -212,10 +225,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument('--data-root', metavar='DIR',
                         help='where database, uploads and results live '
                              '(default: /data/interop on a server, deploy/.localdata otherwise)')
-    parser.add_argument('--web-port', type=int, default=8080, metavar='PORT',
-                        help='local mode: port of the web interface (default 8080)')
-    parser.add_argument('--db-port', type=int, default=5432, metavar='PORT',
-                        help='published database port (default 5432)')
+    parser.add_argument('--web-port', type=int, metavar='PORT',
+                        help='without --server: port of the web interface (default 8080, or the next free one)')
+    parser.add_argument('--db-port', type=int, metavar='PORT',
+                        help='published database port (default 5432; without --server, the next free one)')
     parser.add_argument('--project', metavar='NAME',
                         help='compose project name (default: interop, in --dev: interop-dev)')
     parser.add_argument('--admin-email', metavar='ADDRESS',
@@ -248,6 +261,14 @@ def main() -> int:
         print(f'{target} exists already and is left untouched.\n'
               'It holds the keys of this installation; --force replaces it.', file=sys.stderr)
         return 1
+
+    # On one's own computer a taken port is common (another PostgreSQL, another web server)
+    # and the number does not matter: move on. On a server it does: only say so below.
+    here = target == TARGET
+    ports = {}
+    for name, given, default in (('web', args.web_port, 8080), ('db', args.db_port, 5432)):
+        ports[name] = given or (free_port(default) if here and not args.server else default)
+    args.web_port, args.db_port = ports['web'], ports['db']
 
     base = 'deploy/docker-compose.yml'
     if args.server:
@@ -335,6 +356,15 @@ def main() -> int:
         print('Check:    python deploy/init_env.py --check ' + str(target))
         print('Next:     docs/CONFIGURATION.md says where this file belongs. Keep it out of git.')
         return 0
+    if not args.server:
+        shown = [('database', args.db_port, 5432)] + ([] if args.dev else [('web', args.web_port, 8080)])
+        for name, port, default in shown:
+            if port != default and in_use(default):
+                print(f'Note:     port {default} is taken by another program; the {name} port is {port}.')
+    needed = [args.db_port] + ([80, 443] if args.server and not args.traefik else [])
+    for port in needed:
+        if in_use(port):
+            print(f'WARNING:  port {port} is taken by another program; the stack cannot start until it is free.')
     if not data_present():
         print(f'FIRST:    {DATA_HELP}\n')
     print('Check:    python deploy/init_env.py --check')
@@ -345,7 +375,7 @@ def main() -> int:
     # ASCII only below: a Windows console may not be able to print anything else.
     if not course:
         print('          It opens without a sign-in: this copy is for you alone, on this computer.')
-        print('          For a class, start over with --course (see docs/CONFIGURATION.md).')
+        print('          For a class: PLATFORM_MODE=course in deploy/.env (see docs/CONFIGURATION.md).')
         return 0
     print(f"Sign in:  {values['BOOTSTRAP_ADMIN_EMAIL']} (the password is BOOTSTRAP_ADMIN_PASSWORD")
     print('          in deploy/.env; change it after the first login and remove the line)')

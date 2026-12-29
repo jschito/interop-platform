@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from app.config import Settings, get_settings
 from app.db import app_pool, course_pool
+from app.ratelimit import account_limiter
 from app.schemas import (
     ClaimSeatRequest,
     CourseCreate,
@@ -27,6 +28,7 @@ from app.security import (
     decrypt_secret,
     encrypt_secret,
     generate_db_password,
+    password_work,
     require_admin,
     require_staff,
     terms_accepted,
@@ -302,15 +304,16 @@ async def claim_seat(
     if not terms_accepted(user['terms_version'], settings):
         raise HTTPException(status.HTTP_403_FORBIDDEN, 'Accept the terms of use first')
     pool = app_pool()
-    async with pool.acquire() as conn:
-        course = await conn.fetchrow('SELECT * FROM course WHERE code = $1', body.course_code)
-        if course is None or not course['is_open']:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, 'Course not found or closed')
-        if not course['enrollment_key_hash'] or not verify_password(
-            course['enrollment_key_hash'], body.enrollment_key
+    course = await pool.fetchrow('SELECT * FROM course WHERE code = $1', body.course_code)
+    if course is None or not course['is_open']:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, 'Course not found or closed')
+    with account_limiter.failures(f'claim:{user["id"]}'):
+        if not course['enrollment_key_hash'] or not await password_work(
+            verify_password, course['enrollment_key_hash'], body.enrollment_key
         ):
             raise HTTPException(status.HTTP_403_FORBIDDEN, 'Invalid enrollment key')
 
+    async with pool.acquire() as conn:
         existing = await conn.fetchrow(
             'SELECT * FROM seat WHERE course_id = $1 AND claimed_by = $2',
             course['id'], user['id'],

@@ -1,10 +1,9 @@
 import asyncpg
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from fastapi.concurrency import run_in_threadpool
 
 from app.config import Settings, get_settings
 from app.db import app_pool
-from app.ratelimit import auth_limiter, rate_limit
+from app.ratelimit import account_limiter, address_limiter, client_ip
 from app.schemas import LoginRequest, PasswordChange, RegisterRequest, UserOut
 from app.security import (
     SESSION_COOKIE,
@@ -13,17 +12,13 @@ from app.security import (
     dummy_verify,
     hash_password,
     issue_token,
+    password_work,
     terms_accepted,
     verify_password,
 )
 from app.services import workspace
 
 router = APIRouter(prefix='/api/v1/auth', tags=['auth'])
-
-# Applied to the credential-guessing endpoints. Declared once so login and
-# register share the same per-IP budget name only where intended.
-_login_limit = Depends(rate_limit(auth_limiter, 'login'))
-_register_limit = Depends(rate_limit(auth_limiter, 'register'))
 
 
 def _user_out(row: asyncpg.Record, settings: Settings) -> UserOut:
@@ -55,10 +50,19 @@ def _set_session_cookie(response: Response, settings: Settings, token: str) -> N
 @router.post('/login', response_model=UserOut)
 async def login(
     body: LoginRequest,
+    request: Request,
     response: Response,
     settings: Settings = Depends(get_settings),
-    _: None = _login_limit,
 ) -> UserOut:
+    ip = client_ip(request)
+    with address_limiter.failures(f'login:{ip}'), \
+            account_limiter.failures(f'login:{ip}:{body.email.lower()}'):
+        row = await _authenticate(body)
+    _set_session_cookie(response, settings, issue_token(settings, str(row['id']), row['role']))
+    return _user_out(row, settings)
+
+
+async def _authenticate(body: LoginRequest) -> asyncpg.Record:
     pool = app_pool()
     row = await pool.fetchrow(
         'SELECT id, email, display_name, role, is_active, password_hash, terms_version '
@@ -70,26 +74,25 @@ async def login(
     # verification against a dummy hash before answering.
     # argon2 is deliberately expensive (64 MiB, several passes); running it on the
     # event loop would let a burst of logins — a whole class signing in at once —
-    # block every other request. Off it goes to the threadpool.
+    # block every other request. password_work runs it in a thread, a few at a time.
     if row is None:
-        await run_in_threadpool(dummy_verify)
+        await password_work(dummy_verify)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, 'Invalid email or password')
-    if not await run_in_threadpool(verify_password, row['password_hash'], body.password):
+    if not await password_work(verify_password, row['password_hash'], body.password):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, 'Invalid email or password')
     if not row['is_active']:
         raise HTTPException(status.HTTP_403_FORBIDDEN, 'Account disabled')
 
     await pool.execute('UPDATE app_user SET last_login_at = now() WHERE id = $1', row['id'])
-    _set_session_cookie(response, settings, issue_token(settings, str(row['id']), row['role']))
-    return _user_out(row, settings)
+    return row
 
 
 @router.post('/register', response_model=UserOut, status_code=status.HTTP_201_CREATED)
 async def register(
     body: RegisterRequest,
+    request: Request,
     response: Response,
     settings: Settings = Depends(get_settings),
-    _: None = _register_limit,
 ) -> UserOut:
     """Self-registration, gated by a course enrollment key.
 
@@ -100,6 +103,13 @@ async def register(
     are stored with it (migration 009). Where no operator is configured there are no
     terms, and nothing is stored as accepted.
     """
+    with address_limiter.failures(f'register:{client_ip(request)}'):
+        row = await _create_account(body, settings)
+    _set_session_cookie(response, settings, issue_token(settings, str(row['id']), row['role']))
+    return _user_out(row, settings)
+
+
+async def _create_account(body: RegisterRequest, settings: Settings) -> asyncpg.Record:
     terms_apply = settings.operator_configured
     if terms_apply and not body.accept_terms:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, 'The terms of use must be accepted')
@@ -110,9 +120,11 @@ async def register(
     )
     if course is None or not course['is_open'] or not course['enrollment_key_hash']:
         raise HTTPException(status.HTTP_403_FORBIDDEN, 'Unknown course or registration closed')
-    if not verify_password(course['enrollment_key_hash'], body.enrollment_key):
+    if not await password_work(
+            verify_password, course['enrollment_key_hash'], body.enrollment_key):
         raise HTTPException(status.HTTP_403_FORBIDDEN, 'Invalid enrollment key')
 
+    password_hash = await password_work(hash_password, body.password)
     async with pool.acquire() as conn:
         try:
             row = await conn.fetchrow(
@@ -122,7 +134,7 @@ async def register(
                 'CASE WHEN $4::text IS NULL THEN NULL ELSE now() END) '
                 'RETURNING id, email, display_name, role, terms_version',
                 body.email,
-                await run_in_threadpool(hash_password, body.password),
+                password_hash,
                 body.display_name,
                 settings.terms_version if terms_apply else None,
             )
@@ -131,9 +143,7 @@ async def register(
         await audit(conn, str(row['id']), 'user.register', body.email,
                     {'course': body.course_code,
                      'terms_version': settings.terms_version if terms_apply else None})
-
-    _set_session_cookie(response, settings, issue_token(settings, str(row['id']), row['role']))
-    return _user_out(row, settings)
+    return row
 
 
 @router.post('/logout', status_code=status.HTTP_204_NO_CONTENT)
@@ -204,9 +214,9 @@ async def change_password(
     current_hash = await pool.fetchval(
         'SELECT password_hash FROM app_user WHERE id = $1', user['id']
     )
-    if not await run_in_threadpool(verify_password, current_hash, body.current_password):
+    if not await password_work(verify_password, current_hash, body.current_password):
         raise HTTPException(status.HTTP_403_FORBIDDEN, 'Current password is incorrect')
-    new_hash = await run_in_threadpool(hash_password, body.new_password)
+    new_hash = await password_work(hash_password, body.new_password)
     async with pool.acquire() as conn:
         # Moving the revocation cut-off to now() invalidates every session issued
         # before this moment — so a password change ends any session an attacker

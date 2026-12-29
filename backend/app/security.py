@@ -1,8 +1,9 @@
 import hashlib
 import secrets
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Callable, TypeVar
 
+import anyio.to_thread
 import asyncpg
 import jwt
 from argon2 import PasswordHasher
@@ -23,6 +24,21 @@ _DUMMY_HASH = _hasher.hash('interop-timing-equaliser')
 
 JWT_ALGORITHM = 'HS256'
 SESSION_COOKIE = 'interop_session'
+
+
+T = TypeVar('T')
+# Each argon2 run takes 64 MiB. A class that signs in at the same moment must not take the
+# container's whole memory, so they run two at a time and the others wait a second.
+PASSWORD_RUNS = 2
+_password_turns: anyio.CapacityLimiter | None = None
+
+
+async def password_work(work: Callable[..., T], *args: Any) -> T:
+    """Hash or verify off the event loop, in turn."""
+    global _password_turns
+    if _password_turns is None:
+        _password_turns = anyio.CapacityLimiter(PASSWORD_RUNS)
+    return await anyio.to_thread.run_sync(work, *args, limiter=_password_turns)
 
 
 def dummy_verify() -> None:

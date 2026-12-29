@@ -38,6 +38,17 @@ def test_the_check_names_what_is_missing_but_no_value(monkeypatch, tmp_path, cap
     assert secret not in out
 
 
+def test_a_taken_port_is_skipped():
+    import socket
+    with socket.socket() as other:
+        other.bind(('127.0.0.1', 0))
+        other.listen()
+        taken = other.getsockname()[1]
+        assert init_env.in_use(taken)
+        assert init_env.free_port(taken) != taken
+    assert init_env.free_port(taken) == taken
+
+
 def test_the_untouched_example_is_not_complete():
     errors, _ = init_env.find_problems(init_env.read_env(init_env.TEMPLATE))
     text = ' '.join(errors)
