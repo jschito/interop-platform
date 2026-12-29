@@ -49,7 +49,8 @@ class Settings(BaseSettings):
 
     # --- files & jobs -------------------------------------------------
     data_dir: str = Field(default='/data', alias='DATA_DIR')
-    # Read-only mount of shared_data/ (ISOS/KGS models and XTFs).
+    # Read-only mount of shared_data/ (models, exercise data, mappings). The federal
+    # inventories are downloaded into DATA_DIR/material (services/federal_data.py).
     course_material_dir: str = Field(default='/material', alias='COURSE_MATERIAL_DIR')
     max_upload_mb: int = Field(default=512, alias='MAX_UPLOAD_MB')
     file_retention_days: int = Field(default=30, alias='FILE_RETENTION_DAYS')

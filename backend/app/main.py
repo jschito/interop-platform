@@ -10,7 +10,7 @@ from app.config import get_settings
 from app.routers import tokens as mcp_tokens
 from app.db import app_pool, close_pools, init_pools, run_migrations
 from app.routers import (
-    auth, courses, data, dbaccess, jobs, ogc, privacy, sparql, transform, validate,
+    auth, courses, data, dbaccess, federal_data, jobs, ogc, privacy, sparql, transform, validate,
 )
 from app.security import hash_password
 
@@ -109,6 +109,7 @@ async def unhandled(request: Request, exc: Exception) -> JSONResponse:
 app.include_router(auth.router)
 app.include_router(courses.router)
 app.include_router(jobs.router)
+app.include_router(federal_data.router)
 app.include_router(validate.router)
 app.include_router(data.router)
 app.include_router(privacy.router)

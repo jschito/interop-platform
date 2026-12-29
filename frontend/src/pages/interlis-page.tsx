@@ -13,6 +13,7 @@ import {
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { FederalDataNotice } from '../components/federal-data'
 import { JobPanel } from '../components/job-panel'
 import {
   api,
@@ -82,6 +83,8 @@ export function InterlisPage() {
       <Text c="dimmed" size="sm">
         {t.interlis.intro}
       </Text>
+
+      <FederalDataNotice />
 
       <Card withBorder>
         <Select

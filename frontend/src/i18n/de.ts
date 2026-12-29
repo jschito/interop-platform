@@ -143,6 +143,7 @@ export const de = {
       umlt_transform: 'Semantische Transformation (UMLT)',
       ogr_to_interlis: 'Originaldaten → INTERLIS (ogr2ogr, ili2gpkg)',
       interlis_to_ogr: 'INTERLIS → Zielformat (ogr2ogr)',
+      federal_data: 'Bundesdaten (Download, ilivalidator)',
     } as Record<string, string>,
     download: 'Ergebnis herunterladen',
     failed: 'Fehlgeschlagen',
@@ -227,7 +228,7 @@ export const de = {
     previousUpload: 'Oder eine bereits hochgeladene Datei',
     material: 'Oder ein Kursdatensatz',
     materialDescription:
-      'Die mitgelieferten KGS-/ISOS-Transferdateien — nützlich als Referenz für eine gültige Datei',
+      'Die Transferdateien der Übungen, darunter KGS und ISOS — nützlich als Referenz für eine gültige Datei',
     forceModel: 'Modell erzwingen (optional)',
     forceModelDescription:
       'Normalerweise leer lassen: ilivalidator liest das Modell aus dem Dateikopf. Nur ausfüllen, ' +

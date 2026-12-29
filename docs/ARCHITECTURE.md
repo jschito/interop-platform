@@ -416,7 +416,7 @@ text, so updates never pass and CONSTRUCT/DESCRIBE cannot stream the graph), no 
 them out.
 
 ```text
-shared_data/KGS_2056, ISOS_2056 ──ili2pg──► interop_course.kg_kgs / kg_isos   (as in the exercises)
+KGS and ISOS (downloaded)       ──ili2pg──► interop_course.kg_kgs / kg_isos   (as in the exercises)
                                    kg-schema.sql ──► interop_course.kg  (WGS 84, GiST)  ◄── kg (Ontop) ◄─┐
                           ontop materialize ──► ${DATA_ROOT}/kg/kg-materialized.ttl ──► triplestore ◄────┤
                                                                                           API guard ─────┘
@@ -628,8 +628,15 @@ the code. The operator comes from the settings `OPERATOR_NAME`, `OPERATOR_LEGAL_
 | `delete_course.bat` | `DELETE /api/v1/admin/courses/{code}` |
 | `create_user_package.bat` | per-seat download bundle |
 
-`shared_data/` (ISOS/KGS models and XTFs) is mounted read-only into the worker as the
-course-material library.
+`shared_data/` (models, exercise data, mappings) is mounted read-only into the API and the
+worker as the course-material library. The federal inventories KGS and ISOS are not in it:
+staff download them with one click (`routers/federal_data.py`, job kind `federal_data`,
+`services/federal_data.py`) into `DATA_DIR/material`. `services/course_material.py` looks a
+key up in both folders. Downloaded files have fixed names without a date, so mappings and
+examples can refer to them; `source.json` beside them records release, checksum and original
+names. The server fetches from two fixed addresses at `data.geo.admin.ch` only, compares the
+SHA-256 the service publishes, refuses a file written in another model, and replaces the
+folder in one step — a failed download leaves the installed release untouched.
 
 ## 9. Status
 

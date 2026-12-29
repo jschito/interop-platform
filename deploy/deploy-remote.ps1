@@ -205,7 +205,7 @@ fi
 DATA_ROOT=`$(sed -n 's/^DATA_ROOT=//p' '$SharedDir/deploy.env' | tail -1 | tr -d '"')
 if [ -z "`$DATA_ROOT" ]; then DATA_ROOT=/data/interop; fi
 docker run --rm -v "`$DATA_ROOT/files":/data alpine:3.20 \
-  sh -c 'mkdir -p /data/uploads /data/outputs && chown -R 10001:10001 /data' >/dev/null
+  sh -c 'mkdir -p /data/uploads /data/outputs /data/material && chown -R 10001:10001 /data' >/dev/null
 echo "data dir ready: `$DATA_ROOT/files (uid 10001)"
 echo 'prerequisites OK'
 "@

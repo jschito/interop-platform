@@ -24,6 +24,7 @@ import { IconAlertTriangle, IconCircleCheck, IconCircleX, IconInfoCircle } from 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { FederalDataNotice } from '../components/federal-data'
 import { HintText } from '../components/hint-text'
 import {
   api,
@@ -118,6 +119,8 @@ export function ValidatePage() {
       <Text c="dimmed" size="sm">
         {t.validate.intro}
       </Text>
+
+      <FederalDataNotice />
 
       <Card withBorder>
         <Stack>

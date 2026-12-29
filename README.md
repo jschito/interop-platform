@@ -212,13 +212,29 @@ internet — only on the days a course runs. That is one setting and is describe
 [`docs/DNS_AND_EXPOSURE.md`](docs/DNS_AND_EXPOSURE.md); until then the port stays on
 loopback.
 
+### Federal data for the exercises
+
+Some exercises use the federal inventories of cultural property (KGS) and heritage sites
+(ISOS). They are not part of this software. Sign in as administrator, open **Courses** and
+press **Download** under *Federal data*: the server fetches them from the federal geodata
+service, compares the published checksum, validates them and makes them available to
+everybody on your instance. Without internet access, upload the ZIP files there instead.
+The same on the command line, with the stack up:
+
+```bash
+docker compose --env-file deploy/.env exec worker python3 -m app.services.federal_data kgs isos
+```
+
+The data remains subject to the terms of the two federal offices; the page links to them.
+**Commercial use of ISOS needs the permission of the Federal Office of Culture.**
+
 ### Knowledge graph and MCP server (optional)
 
 The linked-data page and the MCP server read a knowledge graph of the federal KGS and ISOS
 inventories. It is built once, with the stack up (bash; on Windows in Git Bash or WSL):
 
 ```bash
-bash deploy/kg/load-reference.sh        # imports both inventories, builds the graph, creates the roles
+bash deploy/kg/load-reference.sh        # gets and imports both inventories, builds the graph, creates the roles
 ```
 
 Everything else works without it.
@@ -640,7 +656,7 @@ Not covered by that licence:
 
 - the **tools and libraries** the stack downloads or builds on — each under its own
   licence, listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md);
-- the **models and data** in `shared_data/` — the federal inventories (ISOS, KGS), the
+- the **models and data** in `shared_data/` and the federal inventories (ISOS, KGS) you download — the
   INTERLIS test datasets, the open data of the City of Zurich and the course material of
   third parties, each under the terms of its owner; see
   [`interop-data`](https://github.com/jschito/interop-data#readme);

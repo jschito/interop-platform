@@ -24,7 +24,7 @@ from app.schemas import (
     ValidationRequest,
 )
 from app.security import current_user
-from app.services import local_commands
+from app.services import course_material, local_commands
 from app.services.tools import OGR_OUTPUT_FORMATS
 
 router = APIRouter(prefix='/api/v1', tags=['jobs'])
@@ -145,20 +145,13 @@ async def list_materials(
     _: asyncpg.Record = Depends(current_user),
     settings: Settings = Depends(get_settings),
 ) -> list[dict]:
-    """The shipped ISOS/KGS models and transfer files (read-only mount of shared_data/)."""
-    base = Path(settings.course_material_dir)
-    if not base.is_dir():
-        return []
-    out = []
-    for path in sorted(base.rglob('*')):
-        if path.is_file() and path.suffix.lower() in {'.xtf', '.xml', '.ili'}:
-            out.append({
-                'key': str(path.relative_to(base)).replace('\\', '/'),
-                'name': path.name,
-                'size_bytes': path.stat().st_size,
-                'kind': path.suffix.lower().lstrip('.'),
-            })
-    return out
+    """The course files: what shared_data/ ships and the downloaded federal inventories."""
+    return [{
+        'key': key,
+        'name': path.name,
+        'size_bytes': path.stat().st_size,
+        'kind': path.suffix.lower().lstrip('.'),
+    } for key, path in course_material.listing(settings)]
 
 
 # ---------------------------------------------------------------- jobs

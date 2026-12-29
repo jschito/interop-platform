@@ -24,6 +24,7 @@ import { IconArrowRight, IconPlayerPlay } from '@tabler/icons-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 
+import { FederalDataNotice } from '../components/federal-data'
 import { FilePick } from '../components/file-pick'
 import { ModelViewer } from '../components/ili-viewer'
 import { JobPanel } from '../components/job-panel'
@@ -332,6 +333,8 @@ export function TransformPage() {
       <Text c="dimmed" size="sm">
         {t.intro}
       </Text>
+
+      <FederalDataNotice />
 
       <Paper withBorder p="xs" radius="md">
         <Group gap={6} wrap="wrap" justify="center">

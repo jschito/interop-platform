@@ -135,6 +135,7 @@ export const en: Messages = {
       umlt_transform: 'Semantic transformation (UMLT)',
       ogr_to_interlis: 'Original data → INTERLIS (ogr2ogr, ili2gpkg)',
       interlis_to_ogr: 'INTERLIS → output format (ogr2ogr)',
+      federal_data: 'Federal data (download, ilivalidator)',
     },
     download: 'Download result',
     failed: 'Failed',
@@ -216,7 +217,7 @@ export const en: Messages = {
     previousUpload: 'Or a file you uploaded before',
     material: 'Or a course dataset',
     materialDescription:
-      'The KGS/ISOS transfer files shipped with the course — useful as a reference for a valid file',
+      'The transfer files of the exercises, KGS and ISOS among them — useful as a reference for a valid file',
     forceModel: 'Force a model (optional)',
     forceModelDescription:
       'Normally leave this empty: ilivalidator reads the model from the file header. Only fill ' +

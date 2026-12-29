@@ -110,6 +110,27 @@ export type Material = {
   kind: string
 }
 
+/** A federal inventory of the exercises, and what this instance has of it. */
+export type FederalDataset = {
+  key: 'kgs' | 'isos'
+  model: string
+  title_de: string
+  title_en: string
+  owner_de: string
+  owner_en: string
+  download_url: string
+  terms_url: string
+  installed: {
+    inventory_key: string
+    catalogue_key: string
+    inventory_file?: string
+    published_at?: string | null
+    installed_at?: string
+    validation_errors?: number | null
+  } | null
+  running_job: string | null
+}
+
 export type Layer = {
   schema_name: string
   table_name: string

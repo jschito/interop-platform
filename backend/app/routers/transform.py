@@ -34,7 +34,7 @@ from app.db import app_pool
 from app.schemas import (InterlisToOgrRequest, JobOut, OgrToInterlisRequest, UmltCheckRequest,
                          UmltSetupRequest)
 from app.security import current_user
-from app.services import mddtwr_jobs, tools, umlt_jobs
+from app.services import course_material, mddtwr_jobs, tools, umlt_jobs
 from app.services.umlt import check, functions, mdwfs, store, syntax, wfs, xmi
 
 router = APIRouter(prefix='/api/v1', tags=['semantic transformation'])
@@ -173,9 +173,8 @@ async def _check_ref(ref: Any, user: asyncpg.Record, settings: Settings, suffixe
             raise HTTPException(status.HTTP_404_NOT_FOUND, f'{what}: upload not found')
         name = row['original_name']
     else:
-        base = Path(settings.course_material_dir).resolve()
-        candidate = (base / ref.material_key).resolve()
-        if not candidate.is_relative_to(base) or not candidate.is_file():
+        candidate = course_material.resolve(settings, ref.material_key)
+        if candidate is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, f'{what}: course file not found')
         name = candidate.name
     if Path(name).suffix.lower() not in suffixes:

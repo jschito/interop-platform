@@ -115,8 +115,12 @@ an der Weboberfläche anmelden sollen.
 | **Daten & Karte** | eigene Tabellen auf der Karte, Attributtabelle, lesende SQL-Konsole |
 | **Konto** | Passwort ändern, Daten exportieren, Konto löschen |
 
-Die mitgelieferten Kursdaten (ISOS- und KGS-Modelle und -Transferdateien) stehen unter
-*INTERLIS* zur Auswahl; niemand muss etwas hochladen.
+Die Kursdaten stehen unter *INTERLIS* zur Auswahl; niemand muss etwas hochladen. Die beiden
+Bundesinventare KGS und ISOS laden Sie dafür **einmal** herunter: Seite *Kursverwaltung* →
+**Bundesdaten** → *Herunterladen*. Danach arbeiten alle mit derselben Ausgabe, bis Sie eine
+neue holen. Holen Sie während eines laufenden Kurses keine neue Ausgabe: Zahlen in Übungen und
+Lösungen können sich ändern. Der Wissensgraph der Seite *Linked Data* übernimmt eine neue
+Ausgabe erst, wenn `bash deploy/kg/load-reference.sh` erneut läuft.
 
 ### Verbindung in QGIS
 

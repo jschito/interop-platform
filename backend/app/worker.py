@@ -20,7 +20,15 @@ import asyncpg
 
 from app.config import Settings, get_settings
 from app.db import app_pool, close_pools, init_pools
-from app.services import diagram, mddtwr_jobs, tools, umlt_jobs, validation
+from app.services import (
+    course_material,
+    diagram,
+    federal_data,
+    mddtwr_jobs,
+    tools,
+    umlt_jobs,
+    validation,
+)
 from app.services.job_commands import build_command as _build_command
 
 logging.basicConfig(
@@ -115,11 +123,8 @@ async def _resolve_source(conn: asyncpg.Connection, settings: Settings,
         return path
 
     if params.get('material_key'):
-        # Contained inside the read-only material mount: resolve and verify the
-        # result is still under it, so "../../etc/passwd" cannot escape.
-        base = Path(settings.course_material_dir).resolve()
-        candidate = (base / params['material_key']).resolve()
-        if not candidate.is_relative_to(base) or not candidate.exists():
+        candidate = course_material.resolve(settings, params['material_key'])
+        if candidate is None:
             raise FileNotFoundError(f'Unknown course material: {params["material_key"]!r}')
         return candidate
 
@@ -251,6 +256,11 @@ async def _run_job(conn: asyncpg.Connection, settings: Settings, job: asyncpg.Re
     if job['kind'] == 'umlt_transform':
         await umlt_jobs.run_transform(conn, settings, job, out_dir, params,
                                       exec_streamed=_exec_streamed, finish=_finish)
+        return
+    if job['kind'] == 'federal_data':
+        await federal_data.run_job(conn, settings, job, out_dir, params,
+                                   exec_streamed=_exec_streamed, finish=_finish,
+                                   resolve_source=_resolve_source)
         return
     # The two ends of the full MDDTWR: other formats in and out.
     if job['kind'] == 'ogr_to_interlis':

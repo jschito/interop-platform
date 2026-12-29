@@ -24,6 +24,7 @@ from app.schemas import (
     ValidationSummary,
 )
 from app.security import audit, current_user, require_staff
+from app.services import course_material
 from app.services.validation import detect_model
 
 router = APIRouter(prefix='/api/v1', tags=['validation'])
@@ -96,11 +97,8 @@ async def create_validation_job(
             )
         source_path = Path(row['stored_path'])
     else:
-        base = Path(settings.course_material_dir).resolve()
-        candidate = (base / body.material_key).resolve()
-        # Same containment check as the worker: a crafted key must not escape
-        # the read-only material mount.
-        if not candidate.is_relative_to(base) or not candidate.is_file():
+        candidate = course_material.resolve(settings, body.material_key)
+        if candidate is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, 'Kursdatensatz nicht gefunden')
         if candidate.suffix.lower() not in ALLOWED_SUFFIXES:
             raise HTTPException(status.HTTP_400_BAD_REQUEST,

@@ -121,13 +121,15 @@ EXAMPLES = json.loads((MATERIAL / 'umlt' / 'examples.json').read_text(encoding='
 def test_every_example_points_at_files_that_exist():
     for example in EXAMPLES:
         for key in ('source_model', 'target_model', 'source_data', 'mapping'):
-            if example[key]:
+            # The federal inventories are downloaded, not shipped; test_federal_data.py
+            # checks that the examples use the names a download installs.
+            if example[key] and not example[key].startswith(('KGS_2056/', 'ISOS_2056/')):
                 assert (MATERIAL / example[key]).is_file(), (example['key'], key)
 
 
 def test_exercise_solutions_are_marked_as_such_and_kept_apart():
-    # Since 2026-11-20 every example, solutions included, is open to every user
-    # (Joram's decision). A solution still lives in its own folder and ends in
+    # Every example, solutions included, is open to every user
+    # (since 2026-11-20). A solution still lives in its own folder and ends in
     # .ilit, which /materials does not list: it is reached through the examples
     # route only, so marking it staff_only again is enough to withdraw it.
     for example in EXAMPLES:

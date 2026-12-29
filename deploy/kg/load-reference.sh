@@ -7,7 +7,10 @@
 #   --skip-import   keep kg_kgs / kg_isos, only rebuild schema kg, the role and the graph
 #
 # Steps:
-#   1. ili2pg imports the KGS and ISOS inventories from shared_data into the schemas
+#   0. The KGS and ISOS inventories are downloaded from the federal geodata service, unless
+#      an administrator did that already on the page «Courses». To take over a new release:
+#      download it there, then run this script again.
+#   1. ili2pg imports the KGS and ISOS inventories into the schemas
 #      kg_kgs and kg_isos of interop_course (dropped and rebuilt every time).
 #   2. deploy/kg/kg-schema.sql builds schema kg — the tables the mapping reads, in WGS 84
 #      with GiST indexes — and the read-only login role kg_reader.
@@ -91,10 +94,13 @@ load() {
 }
 
 if [ "$SKIP_IMPORT" = false ]; then
-  load kg_kgs KGS_PBC_V2_2 /material/KGS_2056/KGS_PBC_Catalogues_V2_2.xml \
-       /material/KGS_2056/ID65.1_KGS_PBC_V2_2__20250506.xtf
-  load kg_isos ISOS_V2 /material/ISOS_2056/ISOS_Catalogues_V2_20220426.xml \
-       /material/ISOS_2056/ISOS_V2_20250304.xtf
+  echo "== federal inventories"
+  "${COMPOSE[@]}" run --rm --no-deps -T worker \
+    python3 -m app.services.federal_data kgs isos --if-missing
+  load kg_kgs KGS_PBC_V2_2 /data/material/KGS_2056/KGS_PBC_Catalogues_V2_2.xml \
+       /data/material/KGS_2056/KGS_PBC_V2_2.xtf
+  load kg_isos ISOS_V2 /data/material/ISOS_2056/ISOS_Catalogues_V2.xml \
+       /data/material/ISOS_2056/ISOS_V2.xtf
 fi
 
 # ------------------------------------------------------- 2. schema kg + role
