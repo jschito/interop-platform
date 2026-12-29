@@ -44,6 +44,8 @@ export type User = {
   /** Whether the account has accepted the terms of use in their current version. */
   terms_accepted: boolean
   terms_version: string
+  /** 'local': one person on their own computer, no sign-in. 'course': accounts and seats. */
+  mode: 'local' | 'course'
 }
 
 export type Course = {

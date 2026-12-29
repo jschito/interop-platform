@@ -1,5 +1,6 @@
 import { Alert, Button, Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import {
+  IconCloudDownload,
   IconDatabase,
   IconDownload,
   IconFileImport,
@@ -22,9 +23,17 @@ const STEPS: { icon: typeof IconDatabase; to: string; key: keyof Messages['overv
   { icon: IconMap2, to: '/app/daten', key: 'data' },
 ]
 
+// Alone there is no seat to claim: the way starts with the data.
+const LOCAL_STEPS: typeof STEPS = [
+  { icon: IconCloudDownload, to: '/app/bundesdaten', key: 'federal' },
+  ...STEPS.slice(1),
+]
+
 export function OverviewPage() {
   const { user } = useAuth()
   const { t, locale } = useI18n()
+  const isLocal = user?.mode === 'local'
+  const steps = isLocal ? LOCAL_STEPS : STEPS
   const { data: seats } = useQuery({
     queryKey: ['seats', 'mine'],
     queryFn: async () => (await api.get<SeatCredentials[]>('/seats/mine')).data,
@@ -37,9 +46,13 @@ export function OverviewPage() {
   return (
     <Stack>
       <div>
-        <Title order={2}>{t.overview.welcome(user?.display_name ?? '')}</Title>
+        <Title order={2}>{t.overview.welcome(isLocal ? '' : (user?.display_name ?? ''))}</Title>
         <Text c="dimmed">
-          {seats && seats.length > 0 ? t.overview.yourAccess : t.overview.noSeat}
+          {isLocal
+            ? t.overview.localIntro
+            : seats && seats.length > 0
+              ? t.overview.yourAccess
+              : t.overview.noSeat}
         </Text>
       </div>
 
@@ -60,7 +73,7 @@ export function OverviewPage() {
       )}
 
       <SimpleGrid cols={{ base: 1, sm: 2 }}>
-        {STEPS.map((step) => (
+        {steps.map((step) => (
           <Card key={step.to} withBorder component={Link} to={step.to}>
             <Group gap="sm" mb="xs">
               <step.icon size={20} />

@@ -3,15 +3,20 @@
 #   python deploy/init_env.py                              # writes deploy/.env
 #   docker compose --env-file deploy/.env up -d --build
 #
-# For trying the platform out, for self-study and for preparing a course. It runs in
-# development mode: the session cookie works over plain HTTP, and an operator is
-# optional (without one the legal pages show a notice and nobody is asked to agree to
+# PLATFORM_MODE in deploy/.env decides what it is:
+#   local    (init_env.py)           for yourself: no sign-in, one workspace, all exercises
+#   course   (init_env.py --course)  with sign-in, courses and seats, e.g. to prepare a class
+#
+# It runs in development mode: the session cookie works over plain HTTP, and an operator
+# is optional (without one the legal pages show a notice and nobody is asked to agree to
 # terms). Do not put this stack on the internet — use docker-compose.standalone.yml.
 
 services:
   api:
     environment:
       ENVIRONMENT: dev
+      # The API refuses the local mode when the web interface is open to the network.
+      WEB_BIND: ${WEB_BIND:-127.0.0.1}
     labels:
       - traefik.enable=false
 
@@ -43,7 +48,7 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
     ports:
       # WEB_BIND=0.0.0.0 lets other machines on the network reach it — over plain
-      # HTTP, so only on a network you trust.
+      # HTTP, so only on a network you trust, and only with PLATFORM_MODE=course.
       - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:80"
     deploy:
       resources:

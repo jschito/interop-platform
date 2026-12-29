@@ -3,6 +3,7 @@ import { useDisclosure } from '@mantine/hooks'
 import {
   IconChecklist,
   IconPlugConnected,
+  IconCloudDownload,
   IconDatabase,
   IconFileImport,
   IconLayoutDashboard,
@@ -19,9 +20,10 @@ import {
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 
 import type { Messages } from '../i18n'
+import { federalFor } from '../i18n/federal'
 import { CREDITS_PATH, creditsFor } from '../i18n/credits'
 import { TERMS_PATH, termsFor } from '../i18n/terms'
-import { useAuth } from '../state/auth-context'
+import { useAuth, useIsLocal } from '../state/auth-context'
 import { useConsent } from '../state/consent-context'
 import { useI18n } from '../state/language-context'
 import { CookieBanner } from './cookie-banner'
@@ -52,6 +54,7 @@ export function Shell() {
   const location = useLocation()
   const navigate = useNavigate()
 
+  const isLocal = useIsLocal()
   const isStaff = user?.role === 'admin' || user?.role === 'instructor'
 
   return (
@@ -73,19 +76,23 @@ export function Shell() {
           <Group gap="sm">
             <LanguageSwitch />
             <ColorSchemeToggle />
-            <Anchor component={Link} to="/app/konto" size="sm" c="dimmed" visibleFrom="sm">
-              {user?.email}
-            </Anchor>
-            <Button
-              size="xs"
-              variant="subtle"
-              onClick={async () => {
-                await logout()
-                navigate('/login')
-              }}
-            >
-              {t.nav.logout}
-            </Button>
+            {!isLocal && (
+              <>
+                <Anchor component={Link} to="/app/konto" size="sm" c="dimmed" visibleFrom="sm">
+                  {user?.email}
+                </Anchor>
+                <Button
+                  size="xs"
+                  variant="subtle"
+                  onClick={async () => {
+                    await logout()
+                    navigate('/login')
+                  }}
+                >
+                  {t.nav.logout}
+                </Button>
+              </>
+            )}
           </Group>
         </Group>
       </AppShell.Header>
@@ -104,36 +111,53 @@ export function Shell() {
         {isStaff && (
           <NavLink
             component={Link}
+            to="/app/bundesdaten"
+            label={federalFor(lang).title}
+            leftSection={<IconCloudDownload size={18} />}
+            active={location.pathname === '/app/bundesdaten'}
+          />
+        )}
+        {isStaff && !isLocal && (
+          <NavLink
+            component={Link}
             to="/app/kurse"
             label={t.nav.courses}
             leftSection={<IconSchool size={18} />}
             active={location.pathname.startsWith('/app/kurse')}
           />
         )}
-        <NavLink
-          component={Link}
-          to="/app/konto"
-          label={t.nav.account}
-          leftSection={<IconUser size={18} />}
-          active={location.pathname === '/app/konto'}
-        />
+        {!isLocal && (
+          <NavLink
+            component={Link}
+            to="/app/konto"
+            label={t.nav.account}
+            leftSection={<IconUser size={18} />}
+            active={location.pathname === '/app/konto'}
+          />
+        )}
         <AppShell.Section mt="auto" pt="md">
           <Group gap="xs">
-            <Anchor component={Link} to={TERMS_PATH} size="xs" c="dimmed">
-              {termsFor(lang).navLabel}
-            </Anchor>
-            <Anchor component={Link} to="/datenschutz" size="xs" c="dimmed">
-              {t.nav.privacy}
-            </Anchor>
-            <Anchor component={Link} to="/impressum" size="xs" c="dimmed">
-              {t.nav.imprint}
-            </Anchor>
+            {!isLocal && (
+              <>
+                <Anchor component={Link} to={TERMS_PATH} size="xs" c="dimmed">
+                  {termsFor(lang).navLabel}
+                </Anchor>
+                <Anchor component={Link} to="/datenschutz" size="xs" c="dimmed">
+                  {t.nav.privacy}
+                </Anchor>
+                <Anchor component={Link} to="/impressum" size="xs" c="dimmed">
+                  {t.nav.imprint}
+                </Anchor>
+              </>
+            )}
             <Anchor component={Link} to={CREDITS_PATH} size="xs" c="dimmed">
               {creditsFor(lang).navLabel}
             </Anchor>
-            <Anchor component="button" type="button" size="xs" c="dimmed" onClick={consent.reopen}>
-              {t.nav.cookies}
-            </Anchor>
+            {!isLocal && (
+              <Anchor component="button" type="button" size="xs" c="dimmed" onClick={consent.reopen}>
+                {t.nav.cookies}
+              </Anchor>
+            )}
           </Group>
         </AppShell.Section>
       </AppShell.Navbar>

@@ -1,4 +1,4 @@
-import { Alert, Anchor, Badge, Button, Card, FileButton, Group, Stack, Text, Title } from '@mantine/core'
+import { Alert, Anchor, Badge, Button, Card, FileButton, Group, Stack, Text } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
@@ -18,7 +18,7 @@ function useFederalData() {
   })
 }
 
-/** Staff: load or renew the two federal inventories (page «Courses»). */
+/** Staff: load or renew the two federal inventories (page «Federal data»). */
 export function FederalDataCard() {
   const { lang } = useI18n()
   const t = federalFor(lang)
@@ -26,12 +26,6 @@ export function FederalDataCard() {
   return (
     <Card withBorder>
       <Stack>
-        <div>
-          <Title order={4}>{t.title}</Title>
-          <Text size="sm" c="dimmed">
-            {t.intro}
-          </Text>
-        </div>
         {(data ?? []).map((dataset) => (
           <DatasetRow key={dataset.key} dataset={dataset} />
         ))}
@@ -150,7 +144,7 @@ export function FederalDataNotice() {
     <Alert color="orange" title={t.noticeTitle}>
       {t.notice(missing.map((d) => (lang === 'de' ? d.title_de : d.title_en)).join(', '))}{' '}
       {isStaff ? (
-        <Anchor component={Link} to="/app/kurse" size="sm">
+        <Anchor component={Link} to="/app/bundesdaten" size="sm">
           {t.noticeStaff}
         </Anchor>
       ) : (

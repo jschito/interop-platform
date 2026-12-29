@@ -8,7 +8,7 @@
 #
 # Steps:
 #   0. The KGS and ISOS inventories are downloaded from the federal geodata service, unless
-#      an administrator did that already on the page «Courses». To take over a new release:
+#      an administrator did that already on the page «Federal data». To take over a new release:
 #      download it there, then run this script again.
 #   1. ili2pg imports the KGS and ISOS inventories into the schemas
 #      kg_kgs and kg_isos of interop_course (dropped and rebuilt every time).

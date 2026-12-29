@@ -58,7 +58,8 @@ export function ValidatePage() {
   const queryClient = useQueryClient()
   const { user } = useAuth()
   const { t, locale } = useI18n()
-  const isStaff = user?.role === 'admin' || user?.role === 'instructor'
+  // The overview of everybody's validations; alone, there is nobody else.
+  const isStaff = user?.mode !== 'local' && (user?.role === 'admin' || user?.role === 'instructor')
   const [file, setFile] = useState<File | null>(null)
   const [uploadId, setUploadId] = useState<string | null>(null)
   const [materialKey, setMaterialKey] = useState<string | null>(null)

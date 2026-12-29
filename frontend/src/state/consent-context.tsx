@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
 import { api, type CookieCategory } from '../lib/api'
+import { useIsLocal } from './auth-context'
 
 const STORAGE_KEY = 'interop.consent.v1'
+const LOCAL_CATEGORIES: Record<string, boolean> = { necessary: true, preferences: true }
 
 export type ConsentState = {
   categories: Record<string, boolean>
@@ -53,7 +55,22 @@ export function ConsentProvider({ children }: { children: React.ReactNode }) {
   // A new policy version invalidates the old decision — the banner comes back
   // rather than silently carrying consent forward to terms nobody has seen.
   const outdated = Boolean(policyVersion && stored && stored.policyVersion !== policyVersion)
-  const pending = reopened || !stored || outdated
+  const isLocal = useIsLocal()
+  // In the local mode there is no provider who would have to ask.
+  const pending = !isLocal && (reopened || !stored || outdated)
+
+  // Language and colours stay in the owner's own browser; keep them without asking.
+  // lib/preferences.ts reads the decision from there. 'local' is no policy version, so
+  // the banner does appear once the same installation is switched to the course mode.
+  useEffect(() => {
+    if (!isLocal) return
+    const own: Stored = { categories: LOCAL_CATEGORIES, policyVersion: 'local', anonId: anonId(undefined) }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(own))
+    } catch {
+      // Storage unavailable: the choices apply until the tab closes.
+    }
+  }, [isLocal])
 
   const persist = useCallback(
     async (categories: Record<string, boolean>) => {
@@ -75,7 +92,7 @@ export function ConsentProvider({ children }: { children: React.ReactNode }) {
   )
 
   const value = useMemo<ConsentState>(() => {
-    const categories = stored?.categories ?? { necessary: true }
+    const categories = isLocal ? LOCAL_CATEGORIES : (stored?.categories ?? { necessary: true })
     return {
       categories,
       policyVersion,
@@ -89,7 +106,7 @@ export function ConsentProvider({ children }: { children: React.ReactNode }) {
       reopen: () => setReopened(true),
       allows: (key: string) => Boolean(categories[key]),
     }
-  }, [stored, policyVersion, pending, available, persist])
+  }, [isLocal, stored, policyVersion, pending, available, persist])
 
   return <ConsentContext.Provider value={value}>{children}</ConsentContext.Provider>
 }

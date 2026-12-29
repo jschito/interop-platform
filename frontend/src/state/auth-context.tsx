@@ -39,8 +39,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Let the axios interceptor drop us to a logged-out state when any request
   // comes back 401 — an expired or revoked session — so RequireAuth redirects.
+  // Asking again who we are does that, and in the local mode it opens a new session.
   useEffect(() => {
-    setUnauthorizedHandler(() => setUser(null))
+    setUnauthorizedHandler(() => {
+      api
+        .get<User>('/auth/me')
+        .then((r) => setUser(r.data))
+        .catch(() => setUser(null))
+    })
     return () => setUnauthorizedHandler(null)
   }, [])
 
@@ -69,6 +75,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [user, loading, login, register, acceptTerms, logout],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+/** One person on their own computer: no accounts, no courses, nobody to inform. */
+export function useIsLocal(): boolean {
+  return useAuth().user?.mode === 'local'
 }
 
 export function useAuth(): AuthState {

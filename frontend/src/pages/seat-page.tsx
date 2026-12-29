@@ -1,5 +1,6 @@
 import {
   Alert,
+  Anchor,
   Button,
   Card,
   Group,
@@ -11,15 +12,20 @@ import {
 } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Link } from 'react-router'
 
 import { HintText } from '../components/hint-text'
 import { SeatCredentialsCard } from '../components/seat-credentials'
 import { api, errorMessage, formatDay, type DbAccess, type SeatCredentials } from '../lib/api'
+import { useAuth } from '../state/auth-context'
 import { useI18n } from '../state/language-context'
 
 /** Database access page: claim a seat, then show the QGIS/psql connection details. */
 export function SeatPage() {
   const { t, locale } = useI18n()
+  const { user } = useAuth()
+  const isLocal = user?.mode === 'local'
+  const isStaff = user?.role === 'admin' || user?.role === 'instructor'
   const queryClient = useQueryClient()
   const [courseCode, setCourseCode] = useState('')
   const [enrollmentKey, setEnrollmentKey] = useState('')
@@ -66,7 +72,9 @@ export function SeatPage() {
     <Stack>
       <Title order={2}>{t.seat.title}</Title>
 
-      {accessText && (
+      {isLocal && <Text>{t.seat.localHint}</Text>}
+
+      {accessText && !isLocal && (
         <Alert color={access?.open ? 'teal' : 'orange'} variant="light">
           <HintText>{accessText}</HintText>
         </Alert>
@@ -76,6 +84,14 @@ export function SeatPage() {
         <Card withBorder>
           <Stack>
             <Text>{t.seat.noSeat}</Text>
+            {isStaff && (
+              <Alert variant="light">
+                {t.seat.staffHint}{' '}
+                <Anchor component={Link} to="/app/kurse" size="sm">
+                  {t.seat.staffLink}
+                </Anchor>
+              </Alert>
+            )}
             <Group align="flex-end">
               <TextInput
                 label={t.auth.courseCode}

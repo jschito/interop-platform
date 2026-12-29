@@ -18,6 +18,7 @@ import { CREDITS_PATH } from './i18n/credits'
 import { TERMS_PATH } from './i18n/terms'
 import { AccountPage } from './pages/account-page'
 import { AdminCoursesPage } from './pages/admin-courses-page'
+import { FederalDataPage } from './pages/federal-data-page'
 import { ConvertPage } from './pages/convert-page'
 import { CreditsPage } from './pages/credits-page'
 import { CsvPage } from './pages/csv-page'
@@ -35,7 +36,7 @@ import { TermsPage } from './pages/terms-page'
 import { MddtwrPage } from './pages/mddtwr-page'
 import { TransformPage } from './pages/transform-page'
 import { ValidatePage } from './pages/validate-page'
-import { AuthProvider, useAuth } from './state/auth-context'
+import { AuthProvider, useAuth, useIsLocal } from './state/auth-context'
 import { ConsentProvider } from './state/consent-context'
 import { LanguageProvider } from './state/language-context'
 
@@ -74,10 +75,21 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
+/** Accounts and courses: the local mode has neither. */
+function CourseModeOnly({ children }: { children: React.ReactNode }) {
+  return useIsLocal() ? <Navigate to="/app" replace /> : <>{children}</>
+}
+
+function SignedOutOnly({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth()
+  if (loading) return <Loader m="xl" />
+  return user ? <Navigate to="/app" replace /> : <>{children}</>
+}
+
 function App() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
+      <Route path="/login" element={<SignedOutOnly><LoginPage /></SignedOutOnly>} />
       <Route path="/datenschutz" element={<PrivacyPage />} />
       <Route path="/impressum" element={<ImprintPage />} />
       <Route path={TERMS_PATH} element={<TermsPage />} />
@@ -102,8 +114,9 @@ function App() {
         <Route path="linked-data" element={<LinkedDataPage />} />
         <Route path="ogc" element={<OgcPage />} />
         <Route path="daten" element={<DataPage />} />
-        <Route path="kurse" element={<AdminCoursesPage />} />
-        <Route path="konto" element={<AccountPage />} />
+        <Route path="bundesdaten" element={<FederalDataPage />} />
+        <Route path="kurse" element={<CourseModeOnly><AdminCoursesPage /></CourseModeOnly>} />
+        <Route path="konto" element={<CourseModeOnly><AccountPage /></CourseModeOnly>} />
         <Route path="mcp" element={<McpPage />} />
       </Route>
       <Route path="/" element={<Navigate to="/app" replace />} />

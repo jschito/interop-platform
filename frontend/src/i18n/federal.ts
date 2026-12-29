@@ -1,6 +1,6 @@
 import type { Lang } from './index'
 
-/** Texts of the federal-data card (page «Courses») and of the notice on the pages that use the data. */
+/** Texts of the federal-data card (page «Federal data») and of the notice on the pages that use the data. */
 const de = {
   title: 'Bundesdaten',
   intro:
@@ -29,9 +29,13 @@ const de = {
   graph:
     'Die Seite «Linked Data» übernimmt eine neue Ausgabe erst, wenn auf dem Server ' +
     'deploy/kg/load-reference.sh läuft.',
+  next:
+    'Das Laden legt die Dateien auf der Plattform bereit; in Ihre Datenbank kommen sie damit ' +
+    'noch nicht. Das ist der Inhalt der Übung: auf der Seite «INTERLIS (ili2pg)» zuerst das ' +
+    'Modell als Schema importieren, dann Katalog und Inventar.',
   noticeTitle: 'Bundesdaten fehlen noch',
   notice: (names: string) => `Auf dieser Plattform noch nicht geladen: ${names}.`,
-  noticeStaff: 'Jetzt laden: Seite «Kursverwaltung»',
+  noticeStaff: 'Jetzt laden',
   noticeStudent: 'Übungen damit gehen erst, wenn die Kursleitung die Daten geladen hat.',
 }
 
@@ -63,9 +67,13 @@ const en: typeof de = {
   graph:
     'The page "Linked Data" takes over a new release only when deploy/kg/load-reference.sh is ' +
     'run on the server.',
+  next:
+    'Loading makes the files available on the platform; it does not put them into your ' +
+    'database. That is what the exercise is about: on the page "INTERLIS (ili2pg)", first ' +
+    'import the model as a schema, then the catalogue and the inventory.',
   noticeTitle: 'Federal data is missing',
   notice: (names) => `Not loaded on this platform yet: ${names}.`,
-  noticeStaff: 'Load it now: page "Courses"',
+  noticeStaff: 'Load it now',
   noticeStudent: 'Exercises that use it work once your instructor has loaded the data.',
 }
 

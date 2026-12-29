@@ -93,7 +93,14 @@ export const de = {
     showCredentials: 'Zugangsdaten anzeigen',
     noSeat: 'Beanspruchen Sie zuerst einen Platz, um einen Datenbank-Zugang zu erhalten.',
     claimSeat: 'Platz beanspruchen',
+    localIntro:
+      'Diese Kopie gehört Ihnen allein: keine Anmeldung, kein Kurs. Ihre Datenbank ist ' +
+      'bereit, und alle Werkzeuge laufen auf diesem Computer.',
     steps: {
+      federal: {
+        title: 'Bundesdaten holen',
+        text: 'Das Kulturgüterschutzinventar (KGS) und das ISOS einmal laden.',
+      },
       seat: {
         title: 'Zugang holen',
         text: 'Platz beanspruchen und die Verbindungsdaten für QGIS erhalten.',
@@ -153,6 +160,13 @@ export const de = {
     noSeat:
       'Sie haben noch keinen Platz. Geben Sie Kurscode und Kursschlüssel ein, um einen ' +
       'Datenbank-Zugang zu erhalten.',
+    localHint:
+      'Ihre eigene Datenbank auf diesem Computer, mit je einem Schema für KGS, ISOS und ' +
+      'Ergebnisse. Das sind die Verbindungsangaben für QGIS, pgAdmin oder psql.',
+    staffHint:
+      'Sie betreiben diese Plattform: Plätze gehören zu einem Kurs, und Kurscode und ' +
+      'Kursschlüssel legen Sie beim Erstellen selbst fest. Danach geben Sie beide hier ein.',
+    staffLink: 'Kurs erstellen',
     claim: 'Platz beanspruchen',
     copyUri: 'Verbindungs-URI kopieren',
     host: 'Host',

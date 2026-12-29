@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends
 from app.config import Settings, get_settings
 from app.db import app_pool
 from app.ratelimit import SlidingWindowLimiter, rate_limit
-from app.services import db_access
+from app.services import db_access, workspace
 
 router = APIRouter(prefix='/api/v1/public', tags=['public'])
 
@@ -25,7 +25,10 @@ _limiter = SlidingWindowLimiter(max_events=120, window_seconds=300)
 
 @router.get('/db-access', dependencies=[Depends(rate_limit(_limiter, 'db-access'))])
 async def db_access_state(settings: Settings = Depends(get_settings)) -> dict:
-    rows = await app_pool().fetch('SELECT starts_on, ends_on, grace_days FROM course')
+    # The workspace of the local mode never ends; it must not hold a port open after a
+    # switch to the course mode.
+    rows = await app_pool().fetch(
+        'SELECT starts_on, ends_on, grace_days FROM course WHERE code <> $1', workspace.CODE)
     windows = [
         db_access.course_window(row['starts_on'], row['ends_on'], row['grace_days'])
         for row in rows

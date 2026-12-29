@@ -32,6 +32,8 @@ class UserOut(BaseModel):
     # True when the account has accepted the terms of use in their current version.
     terms_accepted: bool = False
     terms_version: str = ''
+    # How this platform runs: 'local' (one person, no sign-in) or 'course'.
+    mode: str = 'course'
 
 
 class PasswordChange(BaseModel):

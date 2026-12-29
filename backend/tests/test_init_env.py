@@ -20,7 +20,7 @@ def _run(monkeypatch, *args) -> int:
     return init_env.main()
 
 
-@pytest.mark.parametrize('args', [[], ['--dev'], SERVER + OPERATOR, SERVER + OPERATOR + ['--traefik']])
+@pytest.mark.parametrize('args', [[], ['--course'], ['--dev'], SERVER + OPERATOR, SERVER + OPERATOR + ['--traefik']])
 def test_a_written_file_is_complete(monkeypatch, tmp_path, args):
     target = tmp_path / 'deploy.env'
     assert _run(monkeypatch, *args, '--output', target) == 0
@@ -49,3 +49,20 @@ def test_an_existing_file_is_kept(monkeypatch, tmp_path):
     target.write_text('KEEP=1', encoding='utf-8')
     assert _run(monkeypatch, '--output', target) == 1
     assert target.read_text(encoding='utf-8') == 'KEEP=1'
+
+
+@pytest.mark.parametrize('args, mode', [
+    ([], 'local'), (['--dev'], 'local'), (['--course'], 'course'), (['--dev', '--course'], 'course'),
+    (SERVER + OPERATOR, 'course')])
+def test_only_a_copy_for_oneself_goes_without_a_sign_in(monkeypatch, tmp_path, args, mode):
+    target = tmp_path / 'deploy.env'
+    _run(monkeypatch, *args, '--output', target)
+    assert init_env.read_env(target)['PLATFORM_MODE'] == mode
+
+
+@pytest.mark.parametrize('key, value', [('ENVIRONMENT', 'production'), ('WEB_BIND', '0.0.0.0')])
+def test_the_check_refuses_the_local_mode_for_others(monkeypatch, tmp_path, key, value):
+    target = tmp_path / 'deploy.env'
+    _run(monkeypatch, '--output', target)
+    errors, _ = init_env.find_problems({**init_env.read_env(target), key: value})
+    assert any('PLATFORM_MODE=local' in e for e in errors)

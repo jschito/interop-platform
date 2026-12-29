@@ -15,7 +15,8 @@ from starlette.concurrency import run_in_threadpool
 
 from app.config import Settings
 from app.db import app_pool, course_pool
-from app.security import audit, hash_password
+from app.schemas import CourseCreate
+from app.security import audit, encrypt_secret, generate_db_password, hash_password
 from app.services import provisioning
 
 log = logging.getLogger('interop.course_admin')
@@ -118,3 +119,74 @@ async def update_course(
 
     log.info('course %s updated: %s', code, ', '.join(changes) or 'no change')
     return updated
+
+
+class CourseExists(Exception):
+    pass
+
+
+async def create_course(settings: Settings, body: CourseCreate, user_id) -> asyncpg.Record:
+    """Create a course row and provision every seat role and schema.
+
+    Both databases are changed inside transactions, the application's around the other,
+    so a failure leaves neither a course nor roles nobody knows about. Raises
+    CourseExists, or provisioning.SchemaNameTaken.
+    """
+    pool = app_pool()
+    async with pool.acquire() as conn, conn.transaction():
+        try:
+            course = await conn.fetchrow(
+                'INSERT INTO course (code, title, description, seat_count, seat_pad, '
+                ' schema_suffixes, starts_on, ends_on, grace_days, enrollment_key_hash, '
+                ' created_by) '
+                'VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *',
+                body.code,
+                body.title,
+                body.description,
+                body.seat_count,
+                body.seat_pad,
+                body.schema_suffixes,
+                body.starts_on,
+                body.ends_on,
+                body.grace_days,
+                hash_password(body.enrollment_key) if body.enrollment_key else None,
+                user_id,
+            )
+        except asyncpg.UniqueViolationError as exc:
+            raise CourseExists(body.code) from exc
+
+        valid_until = provisioning.default_valid_until(body.ends_on, body.grace_days)
+        seat_rows: list[tuple[int, str, str]] = []
+
+        cpool = course_pool()
+        async with cpool.acquire() as cconn, cconn.transaction():
+            await provisioning.create_course_group(cconn, body.code, settings.course_db_name)
+            for seat_no in range(1, body.seat_count + 1):
+                password = generate_db_password()
+                role = await provisioning.create_seat(
+                    cconn,
+                    body.code,
+                    seat_no,
+                    body.seat_pad,
+                    body.schema_suffixes,
+                    password,
+                    valid_until,
+                    timezone=settings.course_timezone,
+                )
+                seat_rows.append((seat_no, role, encrypt_secret(settings, password)))
+
+        await conn.executemany(
+            'INSERT INTO seat (course_id, seat_no, db_role, db_password_enc) '
+            'VALUES ($1, $2, $3, $4)',
+            [(course['id'], n, r, p) for n, r, p in seat_rows],
+        )
+        await audit(
+            conn,
+            str(user_id),
+            'course.create',
+            body.code,
+            {'seats': body.seat_count, 'suffixes': body.schema_suffixes},
+        )
+
+    log.info('provisioned course %s with %d seats', body.code, body.seat_count)
+    return course

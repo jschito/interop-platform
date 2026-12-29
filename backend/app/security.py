@@ -76,7 +76,7 @@ def issue_token(settings: Settings, user_id: str, role: str) -> str:
         'sub': user_id,
         'role': role,
         'iat': now,
-        'exp': now + timedelta(hours=settings.jwt_ttl_hours),
+        'exp': now + timedelta(hours=settings.session_hours),
     }
     return jwt.encode(payload, settings.jwt_secret, algorithm=JWT_ALGORITHM)
 
@@ -132,8 +132,9 @@ def terms_accepted(stored_version: str | None, settings: Settings) -> bool:
 
     Terms of use are the operator's. An instance whose operator is not configured
     (a development copy) has none, so there is nothing to accept and nobody is asked.
+    Nor does anybody agree on terms with themselves: the local mode has none either.
     """
-    if not settings.operator_configured:
+    if settings.is_local or not settings.operator_configured:
         return True
     return bool(stored_version) and stored_version == settings.terms_version
 

@@ -1,6 +1,7 @@
 # Admin-Handbuch — Kurse führen mit der Lernplattform
 
-Für Kursleitende. Beschreibt den vollständigen Ablauf von der Kursanlage bis zum Aufräumen
+Für Kursleitende. Gilt für den Kursmodus (`PLATFORM_MODE=course`); im lokalen Modus gibt es
+weder Anmeldung noch Kurse, siehe [CONFIGURATION.md](CONFIGURATION.md). Beschreibt den vollständigen Ablauf von der Kursanlage bis zum Aufräumen
 nach dem Kurs.
 
 Rollen in der Anwendung:
@@ -116,8 +117,8 @@ an der Weboberfläche anmelden sollen.
 | **Konto** | Passwort ändern, Daten exportieren, Konto löschen |
 
 Die Kursdaten stehen unter *INTERLIS* zur Auswahl; niemand muss etwas hochladen. Die beiden
-Bundesinventare KGS und ISOS laden Sie dafür **einmal** herunter: Seite *Kursverwaltung* →
-**Bundesdaten** → *Herunterladen*. Danach arbeiten alle mit derselben Ausgabe, bis Sie eine
+Bundesinventare KGS und ISOS laden Sie dafür **einmal** herunter: Seite **Bundesdaten** →
+*Herunterladen*. Danach arbeiten alle mit derselben Ausgabe, bis Sie eine
 neue holen. Holen Sie während eines laufenden Kurses keine neue Ausgabe: Zahlen in Übungen und
 Lösungen können sich ändern. Der Wissensgraph der Seite *Linked Data* übernimmt eine neue
 Ausgabe erst, wenn `bash deploy/kg/load-reference.sh` erneut läuft.

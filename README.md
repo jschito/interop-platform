@@ -137,17 +137,19 @@ two cannot drift apart. Details: [`docs/ARCHITECTURE.md §5.0`](docs/ARCHITECTUR
 
 ## Run it yourself
 
-The platform is one Docker Compose stack, configured by one file. There are three ways to
-run it; they differ only in what stands in front of it.
+The platform is one Docker Compose stack, configured by one file. It has two modes with the
+same exercises and tools:
 
-| | Good for | Web interface | You need |
-| --- | --- | --- | --- |
-| **On one machine** | trying it out, self-study, preparing a course | `http://localhost:8080` | Docker |
-| **On your own server** | a course, an office, a class | `https://<your host>`; a bundled Caddy obtains the certificate | Docker, a DNS name, ports 80 and 443 |
-| **Behind your Traefik** | a server that already runs a reverse proxy | `https://<your host>` | the same, and Traefik's Docker network |
+| | Local mode (the default) | Course mode |
+| --- | --- | --- |
+| **For** | yourself: trying it out, self-study | a class, an office, a training course |
+| **Sign-in** | none; it opens ready to work | accounts, joined with an enrolment key |
+| **Database** | one workspace, set up by itself | a seat per participant, expiring with the course |
+| **Runs on** | your own computer only | your own server, or your computer to prepare a course |
+| **Create it with** | `init_env.py` | `init_env.py --course` or `--server` |
 
-In every case [`deploy/init_env.py`](deploy/init_env.py) writes `deploy/.env` — it
-generates every secret and fills in the mode — and the stack starts with the same command.
+In both modes [`deploy/init_env.py`](deploy/init_env.py) writes `deploy/.env`: it
+generates every secret and fills in the mode; the stack starts with the same command.
 The script needs Python 3 and nothing else; an existing `deploy/.env` is never overwritten.
 `python deploy/init_env.py --check` says whether the file is complete.
 
@@ -166,27 +168,42 @@ The models and example data are a repository of their own,
 `shared_data/`. Cloned without `--recurse-submodules`? Run `git submodule update --init`.
 GitHub's ZIP download does not contain it, so prefer `git clone`.
 
-### On one machine
+### On your own computer
 
 ```bash
 python deploy/init_env.py
 docker compose --env-file deploy/.env up -d --build      # the first build takes several minutes
 ```
 
-Open <http://localhost:8080> and sign in as `admin@example.org`; the password is
-`BOOTSTRAP_ADMIN_PASSWORD` in `deploy/.env`. Create a course, register a participant with
-its enrolment key, claim a seat — the INTERLIS tools, the validator and the example data
-are all there.
+Open <http://localhost:8080>. There is no sign-in, no course and no key: your database, the
+INTERLIS tools, the validator and the example data are ready. Load the
+[federal data](#federal-data-for-the-exercises) once for the exercises that use it. Only the
+knowledge graph needs [one more step](#knowledge-graph-and-mcp-server-optional).
 
 - **A port is taken?** `python deploy/init_env.py --web-port 8090 --db-port 55432`.
 - **QGIS, pgAdmin, `psql`** reach the database at `localhost`, port 5432, with
   `sslmode=require` (the certificate is self-signed, so not `verify-full`).
 - **No Python?** `docker run --rm -v "$PWD:/w" -w /w python:3.12-alpine python deploy/init_env.py`
   writes the same file.
-- This stack runs in development mode — plain HTTP, and an operator is optional. It is for
-  your own machine, not for the internet.
+- **Only you can reach it.** Without a sign-in, whoever reaches the platform owns it. So it
+  listens on this computer only, and refuses to start in this mode anywhere else.
+
+### For a class: try the course mode first
+
+```bash
+python deploy/init_env.py --course
+docker compose --env-file deploy/.env up -d --build
+```
+
+This is the platform as participants see it, still on your computer. Sign in as
+`admin@example.org`; the password is `BOOTSTRAP_ADMIN_PASSWORD` in `deploy/.env`. Create a
+course under **Courses**; its enrolment key lets participants register and claim a seat.
+Already running the local mode? [Switching](docs/CONFIGURATION.md#switch-between-the-two-modes)
+keeps your data.
 
 ### On your own server
+
+You need Docker, a DNS name, and ports 80 and 443. A server always runs in the course mode.
 
 ```bash
 python deploy/init_env.py --server interop.example.org --admin-email you@example.org \
@@ -215,8 +232,8 @@ loopback.
 ### Federal data for the exercises
 
 Some exercises use the federal inventories of cultural property (KGS) and heritage sites
-(ISOS). They are not part of this software. Sign in as administrator, open **Courses** and
-press **Download** under *Federal data*: the server fetches them from the federal geodata
+(ISOS). They are not part of this software. Open **Federal data** in the menu (in a
+course, as administrator) and press **Download**: the server fetches them from the federal geodata
 service, compares the published checksum, validates them and makes them available to
 everybody on your instance. Without internet access, upload the ZIP files there instead.
 The same on the command line, with the stack up:

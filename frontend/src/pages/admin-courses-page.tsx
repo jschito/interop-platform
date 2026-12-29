@@ -20,7 +20,6 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { FederalDataCard } from '../components/federal-data'
 import { addDays, api, errorMessage, type Course, type Seat } from '../lib/api'
 import { useI18n } from '../state/language-context'
 
@@ -111,8 +110,6 @@ export function AdminCoursesPage() {
           {expanded === course.code && <SeatTable code={course.code} />}
         </Card>
       ))}
-
-      <FederalDataCard />
 
       <CreateCourseModal opened={createOpen} onClose={() => setCreateOpen(false)} />
       {editing && (

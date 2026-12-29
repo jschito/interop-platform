@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
@@ -13,6 +14,7 @@ from app.routers import (
     auth, courses, data, dbaccess, federal_data, jobs, ogc, privacy, sparql, transform, validate,
 )
 from app.security import hash_password
+from app.services import db_access, workspace
 
 logging.basicConfig(
     level=logging.INFO, format='%(asctime)s %(levelname)-8s %(name)s: %(message)s'
@@ -53,7 +55,10 @@ async def lifespan(app: FastAPI):
     await init_pools(settings)
     await run_migrations()
     await _bootstrap_admin()
-    log.info('interop API ready (environment=%s)', settings.environment)
+    if settings.is_local:
+        await workspace.ensure(settings, db_access.today_in(settings.course_timezone))
+    log.info('interop API ready (environment=%s, mode=%s)', settings.environment,
+             settings.platform_mode)
     yield
     await close_pools()
 
@@ -68,6 +73,10 @@ app = FastAPI(
 )
 
 _settings = get_settings()
+if _settings.is_local:
+    # Without a sign-in, the host name is part of the fence: a website that points a name
+    # of its own at 127.0.0.1 (DNS rebinding) is refused. 'api' is how the MCP server calls.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost', '127.0.0.1', 'api'])
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_settings.cors_origins,

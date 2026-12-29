@@ -16,6 +16,7 @@ from app.security import (
     terms_accepted,
     verify_password,
 )
+from app.services import workspace
 
 router = APIRouter(prefix='/api/v1/auth', tags=['auth'])
 
@@ -34,6 +35,7 @@ def _user_out(row: asyncpg.Record, settings: Settings) -> UserOut:
         role=row['role'],
         terms_accepted=terms_accepted(row['terms_version'], settings),
         terms_version=settings.terms_version,
+        mode=settings.platform_mode,
     )
 
 
@@ -41,7 +43,7 @@ def _set_session_cookie(response: Response, settings: Settings, token: str) -> N
     response.set_cookie(
         SESSION_COOKIE,
         token,
-        max_age=settings.jwt_ttl_hours * 3600,
+        max_age=settings.session_hours * 3600,
         httponly=True,
         # Behind Traefik the app is always HTTPS; only local dev is plain HTTP.
         secure=not settings.is_dev,
@@ -141,9 +143,28 @@ async def logout(response: Response) -> None:
 
 @router.get('/me', response_model=UserOut)
 async def me(
-    user: asyncpg.Record = Depends(current_user),
+    request: Request,
+    response: Response,
     settings: Settings = Depends(get_settings),
 ) -> UserOut:
+    """Who is signed in. In the local mode this is also the sign-in.
+
+    The local mode still works with a session cookie instead of letting every request
+    pass: the cookie is SameSite=Lax, so another website open in the same browser cannot
+    use this platform behind the owner's back.
+    """
+    try:
+        user = await current_user(request, settings)
+    except HTTPException:
+        if not settings.is_local:
+            raise
+        user = None
+    if settings.is_local:
+        owner = await workspace.owner()
+        if user is None or user['id'] != owner['id']:
+            user = owner
+            _set_session_cookie(
+                response, settings, issue_token(settings, str(owner['id']), owner['role']))
     return _user_out(user, settings)
 
 

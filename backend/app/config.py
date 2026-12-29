@@ -1,6 +1,6 @@
 import logging
 from functools import lru_cache
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field
@@ -9,6 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 log = logging.getLogger('interop.config')
 
 DEV_ENVIRONMENTS = {'dev', 'development', 'local', 'test'}
+LOOPBACK = {'localhost', '127.0.0.1', '::1'}
 
 
 class Settings(BaseSettings):
@@ -30,6 +31,13 @@ class Settings(BaseSettings):
 
     # --- security -----------------------------------------------------
     environment: str = Field(default='production', alias='ENVIRONMENT')
+    # 'local': one person on their own computer. No sign-in, no courses, no seats; one
+    # workspace is set up by itself (services/workspace.py). 'course': accounts, courses
+    # and seats. An installation that does not say which it is, is a course: leaving the
+    # sign-in away has to be somebody's decision (deploy/init_env.py makes it).
+    platform_mode: Literal['local', 'course'] = Field(default='course', alias='PLATFORM_MODE')
+    # The address the web interface is published on (docker-compose.local.yml).
+    web_bind: str = Field(default='127.0.0.1', alias='WEB_BIND')
     # Signs session JWTs. Rotating it logs everybody out.
     jwt_secret: str = Field(alias='JWT_SECRET')
     jwt_ttl_hours: int = Field(default=12, alias='JWT_TTL_HOURS')
@@ -183,6 +191,15 @@ class Settings(BaseSettings):
                 f'(GIS interoperability teaching; contact {self.operator_email.strip()})')
 
     @property
+    def is_local(self) -> bool:
+        return self.platform_mode == 'local'
+
+    @property
+    def session_hours(self) -> int:
+        """Nobody signs in locally, so a session there must not run out over lunch."""
+        return 24 * 365 if self.is_local else self.jwt_ttl_hours
+
+    @property
     def is_dev(self) -> bool:
         return self.environment.strip().lower() in DEV_ENVIRONMENTS
 
@@ -198,6 +215,15 @@ class Settings(BaseSettings):
                 'JWT_SECRET is missing, too short (<32 chars) or a placeholder. '
                 'Generate one with: python -c "import secrets;print(secrets.token_urlsafe(48))"'
             )
+        if self.is_local:
+            host = urlsplit(self.public_base_url).hostname
+            if not self.is_dev or self.web_bind not in LOOPBACK or host not in LOOPBACK:
+                raise RuntimeError(
+                    'PLATFORM_MODE=local has no sign-in: whoever reaches it, owns it. It runs only '
+                    'on your own computer — with ENVIRONMENT=dev, WEB_BIND=127.0.0.1 and a '
+                    'PUBLIC_BASE_URL on localhost. For other people or a server, set '
+                    'PLATFORM_MODE=course.'
+                )
         if not self.ip_hash_salt and not self.is_dev:
             raise RuntimeError(
                 'IP_HASH_SALT must be set outside development — without it the consent '

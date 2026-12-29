@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Write deploy/.env — the one file an installation is configured by.
 
-    python deploy/init_env.py                           one machine, http://localhost:8080
+    python deploy/init_env.py                           for yourself: http://localhost:8080, no sign-in
+    python deploy/init_env.py --course                  one machine, with sign-in, courses and seats
     python deploy/init_env.py --server interop.example.org
                                                         your own server, HTTPS by a bundled Caddy
     python deploy/init_env.py --server interop.example.org --traefik
@@ -121,6 +122,13 @@ def find_problems(env: dict[str, str]) -> tuple[list[str], list[str]]:
         elif not env[key].isalnum():
             errors.append(f'{key} may hold letters and digits only')
 
+    if env.get('PLATFORM_MODE') == 'local' and (
+            env.get('ENVIRONMENT', 'production') != 'dev'
+            or env.get('WEB_BIND', '127.0.0.1') not in ('127.0.0.1', 'localhost', '::1')):
+        errors.append('PLATFORM_MODE=local has no sign-in and runs on your own computer only: '
+                      'set PLATFORM_MODE=course for a server or for other people')
+    elif env.get('PLATFORM_MODE', 'course') not in ('local', 'course'):
+        errors.append('PLATFORM_MODE is either local or course')
     host = env.get('APP_HOST', '')
     if env.get('ENVIRONMENT', 'production') != 'dev':
         if need('APP_HOST', 'the host name of the web interface') \
@@ -188,13 +196,15 @@ def check(path: Path) -> int:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description='Write deploy/.env for one of the ways to run the platform.',
-        epilog='Without --server or --dev: one machine, http://localhost:<web-port>.',
+        epilog='Without any option: for yourself, at http://localhost:<web-port>, no sign-in.',
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--server', metavar='HOST',
                       help='public host name of your server, e.g. interop.example.org')
     mode.add_argument('--dev', action='store_true',
                       help='development: API and worker in Docker, the frontend from Vite')
+    parser.add_argument('--course', action='store_true',
+                        help='with sign-in, courses and seats for a class (always so with --server)')
     parser.add_argument('--traefik', action='store_true',
                         help='with --server: the host already runs Traefik; do not start a Caddy')
     parser.add_argument('--db-host', metavar='HOST',
@@ -272,7 +282,11 @@ def main() -> int:
             'WEB_PORT': str(args.web_port),
         }
 
+    course = bool(args.server or args.course)
+    if not args.server:
+        mode += ', with courses and sign-in' if course else ', for yourself'
     values.update({
+        'PLATFORM_MODE': 'course' if course else 'local',
         # Compose reads these from the env file, so no -p and no -f are needed. The
         # separator is stated, not left to the system default (";" on Windows), so the
         # same file works wherever it was written.
@@ -329,6 +343,10 @@ def main() -> int:
         print('          cd frontend && npm install && npm run dev')
     print(f'Open:     {url}')
     # ASCII only below: a Windows console may not be able to print anything else.
+    if not course:
+        print('          It opens without a sign-in: this copy is for you alone, on this computer.')
+        print('          For a class, start over with --course (see docs/CONFIGURATION.md).')
+        return 0
     print(f"Sign in:  {values['BOOTSTRAP_ADMIN_EMAIL']} (the password is BOOTSTRAP_ADMIN_PASSWORD")
     print('          in deploy/.env; change it after the first login and remove the line)')
     if args.server:

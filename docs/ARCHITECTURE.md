@@ -54,6 +54,27 @@ stack behind a Traefik the host already runs; without one, an overlay puts a bun
 in its place, with the same routing — on a server with HTTPS, on a single machine at
 `http://localhost:8080` (`deploy/docker-compose.standalone.yml`, `docker-compose.local.yml`).
 
+### 2.1 Two modes, one code base
+
+`PLATFORM_MODE` decides whom an installation serves. `course` is what the rest of this
+document describes. `local` is one person on their own computer.
+
+The local mode is no second implementation. What an exercise needs, a database role with its
+schemas, is a seat in a course; `services/workspace.py` creates one course with one seat at the
+start (code `local`, reserved) and gives it to the first administrator. Pages, tools and jobs
+are therefore the same. Only the administration goes: `/auth/me` issues the session by itself,
+and the frontend hides sign-in, courses, account, cookie banner and legal texts (`useIsLocal`).
+
+Leaving the sign-in away needs a fence of its own:
+
+- the API refuses to start in this mode unless the web interface is bound to loopback;
+- requests still need the session cookie, which is `SameSite=Lax`, so another website open in
+  the same browser cannot act through it;
+- only the host names `localhost` and `127.0.0.1` are answered (and `api`, for the MCP
+  server), so a foreign name pointed at `127.0.0.1` (DNS rebinding) is refused;
+- the default in the code is `course`. An existing installation does not lose its sign-in with
+  an update; only `deploy/init_env.py` writes `local`.
+
 ## 3. Single host, single certificate
 
 Both the SPA and the API live on **one host name**, the setting `APP_HOST`:

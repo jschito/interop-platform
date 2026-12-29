@@ -27,13 +27,12 @@ from app.security import (
     decrypt_secret,
     encrypt_secret,
     generate_db_password,
-    hash_password,
     require_admin,
     require_staff,
     terms_accepted,
     verify_password,
 )
-from app.services import course_admin, provisioning
+from app.services import course_admin, provisioning, workspace
 
 log = logging.getLogger('interop.courses')
 
@@ -103,68 +102,15 @@ async def create_course(
     failure at any point therefore leaves neither an orphan course row nor a set of
     roles nobody knows about — retrying with the same code stays possible.
     """
-    pool = app_pool()
-    async with pool.acquire() as conn, conn.transaction():
-        try:
-            course = await conn.fetchrow(
-                'INSERT INTO course (code, title, description, seat_count, seat_pad, '
-                ' schema_suffixes, starts_on, ends_on, grace_days, enrollment_key_hash, '
-                ' created_by) '
-                'VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *',
-                body.code,
-                body.title,
-                body.description,
-                body.seat_count,
-                body.seat_pad,
-                body.schema_suffixes,
-                body.starts_on,
-                body.ends_on,
-                body.grace_days,
-                hash_password(body.enrollment_key) if body.enrollment_key else None,
-                user['id'],
-            )
-        except asyncpg.UniqueViolationError:
-            raise HTTPException(status.HTTP_409_CONFLICT, f'Course {body.code} already exists')
-
-        valid_until = provisioning.default_valid_until(body.ends_on, body.grace_days)
-        seat_rows: list[tuple[int, str, str]] = []
-
-        cpool = course_pool()
-        try:
-            async with cpool.acquire() as cconn:
-                async with cconn.transaction():
-                    await provisioning.create_course_group(cconn, body.code, settings.course_db_name)
-                    for seat_no in range(1, body.seat_count + 1):
-                        password = generate_db_password()
-                        role = await provisioning.create_seat(
-                            cconn,
-                            body.code,
-                            seat_no,
-                            body.seat_pad,
-                            body.schema_suffixes,
-                            password,
-                            valid_until,
-                            timezone=settings.course_timezone,
-                        )
-                        seat_rows.append((seat_no, role, encrypt_secret(settings, password)))
-        except provisioning.SchemaNameTaken as exc:
-            # Both transactions roll back: no course row, no roles, no schemas.
-            raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
-
-        await conn.executemany(
-            'INSERT INTO seat (course_id, seat_no, db_role, db_password_enc) '
-            'VALUES ($1, $2, $3, $4)',
-            [(course['id'], n, r, p) for n, r, p in seat_rows],
-        )
-        await audit(
-            conn,
-            str(user['id']),
-            'course.create',
-            body.code,
-            {'seats': body.seat_count, 'suffixes': body.schema_suffixes},
-        )
-
-    log.info('provisioned course %s with %d seats', body.code, body.seat_count)
+    if body.code == workspace.CODE:
+        raise HTTPException(status.HTTP_409_CONFLICT, f'The code {body.code} is reserved')
+    try:
+        course = await course_admin.create_course(settings, body, user['id'])
+    except course_admin.CourseExists:
+        raise HTTPException(status.HTTP_409_CONFLICT, f'Course {body.code} already exists')
+    except provisioning.SchemaNameTaken as exc:
+        # Both transactions roll back: no course row, no roles, no schemas.
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
     return _course_out(course)
 
 

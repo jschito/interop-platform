@@ -2,7 +2,7 @@
 
 The inventories of cultural property (KGS) and of heritage sites (ISOS) belong to two
 federal offices. This software does not ship them: an administrator downloads them once
-per instance, from the federal geodata service, with one click (page «Courses») or with
+per instance, from the federal geodata service, with one click (page «Federal data») or with
 
     python3 -m app.services.federal_data kgs isos
 

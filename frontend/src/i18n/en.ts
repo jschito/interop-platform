@@ -85,7 +85,14 @@ export const en: Messages = {
     showCredentials: 'Show credentials',
     noSeat: 'Claim a seat first to get your personal database access.',
     claimSeat: 'Claim a seat',
+    localIntro:
+      'This copy is yours alone: no sign-in, no course. Your database is ready, and ' +
+      'all tools run on this computer.',
     steps: {
+      federal: {
+        title: 'Get the federal data',
+        text: 'Load the inventories of cultural property (KGS) and heritage sites (ISOS) once.',
+      },
       seat: {
         title: 'Get access',
         text: 'Claim a seat and get the connection details for QGIS.',
@@ -145,6 +152,13 @@ export const en: Messages = {
     noSeat:
       'You do not have a seat yet. Enter the course code and enrolment key to get your ' +
       'personal database access.',
+    localHint:
+      'Your own database on this computer, with one schema each for KGS, ISOS and results. ' +
+      'These are the connection details for QGIS, pgAdmin or psql.',
+    staffHint:
+      'You run this platform: seats belong to a course, and you choose its code and enrolment ' +
+      'key yourself when you create it. Then enter both here.',
+    staffLink: 'Create a course',
     claim: 'Claim a seat',
     copyUri: 'Copy connection URI',
     host: 'Host',
