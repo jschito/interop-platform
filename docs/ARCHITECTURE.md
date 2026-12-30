@@ -25,17 +25,34 @@ Web platform for the GIS-interoperability courses. Replaces the Windows `.bat` +
 
 ## 2. Components
 
-```text
-                         ┌──────────── host, Docker ─────────────────┐
-Browser ──HTTPS:443──►  Traefik  ──►  interop-web    (nginx + React)  │
-                         (shared)  ──►  interop-api    (FastAPI)      │
-                                            │                        │
-QGIS / pgAdmin ──TLS:5432───────────────────┼──►  interop-db          │
-  (per-seat role)                           │      PostgreSQL 16      │
-                                            │      + PostGIS          │
-                                       interop-worker                 │
-                                       (GDAL + JRE + ili2pg)          │
-                         └───────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    browser["🌐 Browser"]
+    gis["🗺️ QGIS · pgAdmin · psql"]
+
+    subgraph host["Your computer or server (Docker)"]
+        proxy["Reverse proxy<br/>Caddy or Traefik"]
+        web["Web interface<br/>React"]
+        api["API<br/>FastAPI"]
+        worker["Worker<br/>ili2pg · ilivalidator · ogr2ogr"]
+        db[("PostgreSQL + PostGIS<br/>workspaces and job queue")]
+        subgraph extra["Optional"]
+            kg["Knowledge graph<br/>Ontop · Fuseki"]
+            mcp["MCP server"]
+        end
+    end
+
+    browser -->|HTTP or HTTPS| proxy
+    proxy --> web
+    proxy -->|/api| api
+    proxy -->|/mcp| mcp
+    api -->|data, new jobs| db
+    worker -->|fetches jobs, writes results| db
+    gis -->|TLS, own database role| db
+    api --> kg
+    mcp --> kg
+    mcp --> db
+    kg --> db
 ```
 
 | Service | Image | Public | Notes |
@@ -49,9 +66,9 @@ QGIS / pgAdmin ──TLS:5432─────────────────
 | `interop-mcp` | built from `mcp-geo-kurs/` | via Traefik, `PathPrefix(/mcp)`, token only | MCP server «geo-kurs» for the GeoAI course, see §5.6 |
 
 Compose project name: `interop` (one project per installation, own private network, only
-the reverse proxy's network shared, pinned images, resource limits). The diagram shows the
-stack behind a Traefik the host already runs; without one, an overlay puts a bundled Caddy
-in its place, with the same routing — on a server with HTTPS, on a single machine at
+the reverse proxy's network shared, pinned images, resource limits). The proxy is
+a Traefik the host already runs, or a bundled Caddy that an overlay adds, with the same
+routing — on a server with HTTPS, on a single machine at
 `http://localhost:8080` (`deploy/docker-compose.standalone.yml`, `docker-compose.local.yml`).
 
 ### 2.1 Two modes, one code base

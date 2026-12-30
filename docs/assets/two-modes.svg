@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="mt md"><title id="mt">Two ways to use the platform</title><desc id="md">Left: local mode, one person on their own computer, without sign-in. Right: course mode, a lecturer and participants reach one server over the network; each participant has an account and a personal database workspace.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0c8562"/></marker></defs>
+<rect x="0" y="0" width="1200" height="760" rx="20" fill="#f4f7fa" stroke="none" stroke-width="0" />
+<rect x="24" y="24" width="564" height="640" rx="16" fill="#fff" stroke="#d5dde5" stroke-width="1.5" />
+<path d="M24 40 a16 16 0 0 1 16 -16 h532 a16 16 0 0 1 16 16 v82 h-564 z" fill="#1c7ed6"/>
+<text x="52" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#fff" text-anchor="start">LOCAL MODE</text>
+<text x="52" y="92" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="29" font-weight="700" fill="#fff" text-anchor="start">On your own computer</text>
+<text x="52" y="150" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#52606d" text-anchor="start">For one person: self-study, trying it out</text>
+<rect x="612" y="24" width="564" height="640" rx="16" fill="#fff" stroke="#d5dde5" stroke-width="1.5" />
+<path d="M612 40 a16 16 0 0 1 16 -16 h532 a16 16 0 0 1 16 16 v82 h-564 z" fill="#0c8562"/>
+<text x="640" y="58" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#fff" text-anchor="start">COURSE MODE</text>
+<text x="640" y="92" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="29" font-weight="700" fill="#fff" text-anchor="start">On a server, for a class</text>
+<text x="640" y="150" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#52606d" text-anchor="start">For a course, an office, a workshop</text>
+<g transform="translate(92 318) scale(1.45)" fill="#1c7ed6"><circle cx="0" cy="-22" r="13"/><path d="M-23 20 a23 25 0 0 1 46 0 z"/></g>
+<text x="92" y="378" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#1f2933" text-anchor="middle">You</text>
+<rect x="180" y="184" width="376" height="214" rx="14" fill="#e7f2fc" stroke="#1c7ed6" stroke-width="4" />
+<path d="M156 404 h424 l-16 20 h-392 z" fill="#1c7ed6"/>
+<text x="368" y="214" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0b3b82" text-anchor="middle">Your computer</text>
+<rect x="200" y="232" width="158" height="64" rx="9" fill="#fff" stroke="#1c7ed6" stroke-width="2" />
+<text x="279.0" y="260" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1f2933" text-anchor="middle">Web interface</text>
+<text x="279.0" y="281" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#52606d" text-anchor="middle">in your browser</text>
+<rect x="378" y="232" width="158" height="64" rx="9" fill="#fff" stroke="#1c7ed6" stroke-width="2" />
+<text x="457.0" y="260" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1f2933" text-anchor="middle">INTERLIS tools</text>
+<text x="457.0" y="281" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#52606d" text-anchor="middle">ready to use</text>
+<rect x="200" y="312" width="336" height="68" rx="9" fill="#fff" stroke="#1c7ed6" stroke-width="2" />
+<path d="M218 330 v32 a20.0 8 0 0 0 40 0 v-32" fill="#1c7ed6"/><ellipse cx="238.0" cy="330" rx="20.0" ry="8" fill="#1c7ed6" stroke="#fff" stroke-width="2"/>
+<text x="276" y="342" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1f2933" text-anchor="start">One database workspace</text>
+<text x="276" y="363" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#52606d" text-anchor="start">yours alone, also for QGIS</text>
+<g transform="translate(682 220) scale(0.95)" fill="#0b3b82"><circle cx="0" cy="-22" r="13"/><path d="M-23 20 a23 25 0 0 1 46 0 z"/></g>
+<rect x="716" y="196" width="60" height="38" rx="5" fill="#fff" stroke="#0b3b82" stroke-width="3" />
+<path d="M707 237 h78 l-5 7 h-68 z" fill="#0b3b82"/>
+<text x="716" y="264" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2933" text-anchor="middle">Lecturer</text>
+<g transform="translate(682 308) scale(0.8)" fill="#0c8562"><circle cx="0" cy="-22" r="13"/><path d="M-23 20 a23 25 0 0 1 46 0 z"/></g>
+<rect x="716" y="282" width="56" height="34" rx="5" fill="#fff" stroke="#0c8562" stroke-width="3" />
+<path d="M707 319 h74 l-5 7 h-64 z" fill="#0c8562"/>
+<g transform="translate(682 368) scale(0.8)" fill="#0c8562"><circle cx="0" cy="-22" r="13"/><path d="M-23 20 a23 25 0 0 1 46 0 z"/></g>
+<rect x="716" y="342" width="56" height="34" rx="5" fill="#fff" stroke="#0c8562" stroke-width="3" />
+<path d="M707 379 h74 l-5 7 h-64 z" fill="#0c8562"/>
+<g transform="translate(682 428) scale(0.8)" fill="#0c8562"><circle cx="0" cy="-22" r="13"/><path d="M-23 20 a23 25 0 0 1 46 0 z"/></g>
+<rect x="716" y="402" width="56" height="34" rx="5" fill="#fff" stroke="#0c8562" stroke-width="3" />
+<path d="M707 439 h74 l-5 7 h-64 z" fill="#0c8562"/>
+<text x="716" y="464" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2933" text-anchor="middle">Participants</text>
+<line x1="792" y1="216" x2="892" y2="252" stroke="#0c8562" stroke-width="3" marker-end="url(#a)"/>
+<line x1="790" y1="302" x2="892" y2="318" stroke="#0c8562" stroke-width="3" marker-end="url(#a)"/>
+<line x1="790" y1="362" x2="892" y2="350" stroke="#0c8562" stroke-width="3" marker-end="url(#a)"/>
+<line x1="790" y1="420" x2="892" y2="384" stroke="#0c8562" stroke-width="3" marker-end="url(#a)"/>
+<text x="846" y="204" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0c8562" text-anchor="middle">HTTPS</text>
+<rect x="902" y="184" width="246" height="240" rx="14" fill="#e6f7f1" stroke="#0c8562" stroke-width="4" />
+<text x="1025" y="214" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#07553f" text-anchor="middle">Your server</text>
+<rect x="918" y="230" width="214" height="50" rx="9" fill="#fff" stroke="#0c8562" stroke-width="2" />
+<text x="1025" y="251" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="600" fill="#1f2933" text-anchor="middle">Web interface</text>
+<text x="1025" y="270" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#52606d" text-anchor="middle">and INTERLIS tools</text>
+<rect x="918" y="292" width="66" height="92" rx="9" fill="#fff" stroke="#0c8562" stroke-width="2" />
+<path d="M936 310 v26 a15.0 8 0 0 0 30 0 v-26" fill="#0c8562"/><ellipse cx="951.0" cy="310" rx="15.0" ry="8" fill="#0c8562" stroke="#fff" stroke-width="2"/>
+<text x="951" y="370" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2933" text-anchor="middle">01</text>
+<rect x="992" y="292" width="66" height="92" rx="9" fill="#fff" stroke="#0c8562" stroke-width="2" />
+<path d="M1010 310 v26 a15.0 8 0 0 0 30 0 v-26" fill="#0c8562"/><ellipse cx="1025.0" cy="310" rx="15.0" ry="8" fill="#0c8562" stroke="#fff" stroke-width="2"/>
+<text x="1025" y="370" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2933" text-anchor="middle">02</text>
+<rect x="1066" y="292" width="66" height="92" rx="9" fill="#fff" stroke="#0c8562" stroke-width="2" />
+<path d="M1084 310 v26 a15.0 8 0 0 0 30 0 v-26" fill="#0c8562"/><ellipse cx="1099.0" cy="310" rx="15.0" ry="8" fill="#0c8562" stroke="#fff" stroke-width="2"/>
+<text x="1099" y="370" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2933" text-anchor="middle">03</text>
+<text x="1025" y="408" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#07553f" text-anchor="middle">A database workspace each</text>
+<circle cx="63" cy="494" r="11" fill="#1c7ed6"/><path d="M58 494 l4 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="86" y="500" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#1f2933" text-anchor="start">No sign-in, no key: it opens ready to work</text>
+<circle cx="63" cy="528" r="11" fill="#1c7ed6"/><path d="M58 528 l4 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="86" y="534" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#1f2933" text-anchor="start">One workspace, set up by itself</text>
+<circle cx="63" cy="562" r="11" fill="#1c7ed6"/><path d="M58 562 l4 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="86" y="568" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#1f2933" text-anchor="start">Only this computer can reach it</text>
+<circle cx="651" cy="494" r="11" fill="#0c8562"/><path d="M646 494 l4 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="674" y="500" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#1f2933" text-anchor="start">Personal accounts, joined with a course key</text>
+<circle cx="651" cy="528" r="11" fill="#0c8562"/><path d="M646 528 l4 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="674" y="534" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#1f2933" text-anchor="start">A separate workspace for every participant</text>
+<circle cx="651" cy="562" r="11" fill="#0c8562"/><path d="M646 562 l4 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="674" y="568" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#1f2933" text-anchor="start">Database access ends with the course</text>
+<rect x="52" y="594" width="508" height="46" rx="9" fill="#1f2933" stroke="none" stroke-width="0" />
+<text x="70" y="623" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="16.5" font-weight="400" fill="#fff" text-anchor="start">python deploy/init_env.py</text>
+<rect x="640" y="594" width="508" height="46" rx="9" fill="#1f2933" stroke="none" stroke-width="0" />
+<text x="658" y="623" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="16.5" font-weight="400" fill="#fff" text-anchor="start">python deploy/init_env.py --server your.host …</text>
+<text x="600" y="708" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#1f2933" text-anchor="middle">Same exercises · same tools · same code</text>
+<text x="600" y="735" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#52606d" text-anchor="middle">You choose the mode when you set it up, and can switch later without losing data.</text>
+</svg>

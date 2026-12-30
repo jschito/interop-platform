@@ -77,14 +77,13 @@ def test_a_development_copy_starts_without_one():
 
 # What identifies the operator of the original instance. None of it may be written
 # into the code that every copy runs.
-OPERATOR_OF_THE_ORIGINAL = ('CHE-479', 'Joram Schito')
-# The software's own copyright line is not an operator detail.
-COMPANY = 'Joram Schito'
+AUTHOR = 'Joram Schito'
+OPERATOR_OF_THE_ORIGINAL = ('CHE-479', AUTHOR)
 CODE_DIRS = ('backend/app', 'frontend/src', 'mcp-geo-kurs/geo_kurs', 'deploy', 'db')
-# Where the authors may be named: as the copyright holders of the software.
+# Where the author may be named: in the copyright line of the software.
 ALLOWED = {
-    'frontend/src/i18n/de.ts': (COMPANY,),
-    'frontend/src/i18n/en.ts': (COMPANY,),
+    'frontend/src/i18n/de.ts': (AUTHOR,),
+    'frontend/src/i18n/en.ts': (AUTHOR,),
 }
 SUFFIXES = {'.py', '.ts', '.tsx', '.yml', '.yaml', '.sh', '.ps1', '.sql', '.example', '.conf', '.html'}
 
@@ -103,7 +102,7 @@ def test_the_operator_of_the_original_instance_is_not_written_into_the_code():
     hits = []
     for rel, path in _code_files():
         text = path.read_text(encoding='utf-8', errors='ignore')
-        for needle in (*OPERATOR_OF_THE_ORIGINAL, COMPANY):
+        for needle in OPERATOR_OF_THE_ORIGINAL:
             if needle in text and needle not in ALLOWED.get(rel, ()):
                 hits.append(f'{rel}: {needle}')
     assert not hits, hits
