@@ -1,12 +1,14 @@
-fastapi==0.116.1
+fastapi==0.170.8
+# Named although fastapi brings it: fastapi accepts versions with known holes.
+starlette==1.11.2
 uvicorn[standard]==0.35.0
 asyncpg==0.30.0
 pydantic==2.11.7
 pydantic-settings==2.10.1
-python-multipart==0.0.20
+python-multipart==0.0.37
 argon2-cffi==23.1.0
-cryptography==44.0.0
-pyjwt==2.10.1
+cryptography==51.0.1
+pyjwt==2.15.1
 email-validator==2.2.0
 # Linked-data page: httpx for the server-side Wikidata SPARQL proxy (so the
 # browser makes no third-party request), rdflib for the "run SPARQL over your

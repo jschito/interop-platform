@@ -679,7 +679,8 @@ Not covered by that licence:
 - the **models and data** in `shared_data/` and the federal inventories (ISOS, KGS) you download — the
   INTERLIS test datasets, the open data of the City of Zurich and the course material of
   third parties, each under the terms of its owner; see
-  [`interop-data`](https://github.com/jschito/interop-data#readme);
+  [`interop-data`](https://github.com/jschito/interop-data#readme). The same holds for the
+  compiled copies of these models in `backend/tests/fixtures/umlt/`;
 - the **public services** queried live (swisstopo, geodienste.ch, Kanton Zürich, BKG,
   OpenStreetMap, Wikidata).
 

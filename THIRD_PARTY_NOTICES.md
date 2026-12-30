@@ -7,7 +7,7 @@ and names the licence each project declares.
 
 **Nothing listed here is copied into this repository.** The Docker builds download the
 tools and libraries; an image built from this repository therefore contains software
-under several licences, including copyleft ones (LGPL, GPL). Whoever distributes such an
+under several licences, including copyleft ones (LGPL, GPL, AGPL). Whoever distributes such an
 image, rather than building it themselves, has to meet those licences — in practice:
 pass on the licence texts and say where the source of each component is. The links below
 are those places.
@@ -25,11 +25,12 @@ files are authoritative.
 | ili2gpkg (ili2db) | 5.4.0 | LGPL-2.1 | <https://github.com/claeis/ili2db> | working store of the semantic transformation |
 | ilivalidator | 1.15.0 | LGPL-2.1 | <https://github.com/claeis/ilivalidator> | validation |
 | ili2c | 5.6.6 | LGPL-2.1 | <https://github.com/claeis/ili2c> | compiling models (IlisMeta16, XMI) |
-| ili2py (binary, pinned by commit and checksum) | see `backend/Dockerfile.worker` | see the project | <https://rudert-geoinformatik.github.io/ili2py> | model diagram |
+| ili2py (binary, pinned by commit and checksum) | see `backend/Dockerfile.worker` | AGPL-3.0 | <https://rudert-geoinformatik.github.io/ili2py> | model diagram |
 | OpenJDK 17 JRE (headless) | Ubuntu package | GPL-2.0 with Classpath Exception | <https://openjdk.org> | runs the Java tools |
 
-The Java tools are called as separate programs (`java -jar …`); the platform does not
-link against them.
+The Java tools and `ili2py` are called as separate, unmodified programs; the platform does
+not link against them. Whoever modifies `ili2py` and offers it over a network has to offer
+its source to the users as well (AGPL-3.0, section 13).
 
 ## Services in the stack
 
@@ -55,22 +56,23 @@ over the network protocol.
 
 | Package | Version | Licence |
 | --- | --- | --- |
-| fastapi | 0.116.1 | MIT |
+| fastapi | 0.170.8 | MIT |
+| starlette | 1.11.2 | BSD-3-Clause |
 | uvicorn | 0.35.0 | BSD-3-Clause |
 | asyncpg | 0.30.0 | Apache-2.0 |
 | pydantic | 2.11.7 | MIT |
 | pydantic-settings | 2.10.1 | MIT |
-| python-multipart | 0.0.20 | Apache-2.0 |
+| python-multipart | 0.0.37 | Apache-2.0 |
 | argon2-cffi | 23.1.0 | MIT |
-| cryptography | 44.0.0 | Apache-2.0 OR BSD-3-Clause |
-| PyJWT | 2.10.1 | MIT |
+| cryptography | 51.0.1 | Apache-2.0 OR BSD-3-Clause |
+| PyJWT | 2.15.1 | MIT |
 | email-validator | 2.2.0 | Unlicense |
 | httpx | 0.27.2 | BSD-3-Clause |
 | rdflib | 7.0.0 | BSD-3-Clause |
 | shapely | 2.0.6 | BSD-3-Clause |
 | tzdata | 2026.4 | Apache-2.0 |
 | mcp (Model Context Protocol SDK) | 2.3.0 | MIT |
-| pytest (tests only) | 8.3.4 | MIT |
+| pytest (tests only) | 9.2.0 | MIT |
 
 ## JavaScript libraries and fonts
 
@@ -79,14 +81,14 @@ Shipped to the browser:
 | Package | Version | Licence |
 | --- | --- | --- |
 | react, react-dom | 19.2 | MIT |
-| react-router | 8.3 | MIT |
+| react-router | 8.5 | MIT |
 | @mantine/core, hooks, notifications | 9.5 | MIT |
 | @tabler/icons-react | 3.46 | MIT |
 | @tanstack/react-query | 5.101 | MIT |
-| axios | 1.21 | MIT |
+| axios | 1.23 | MIT |
 | maplibre-gl | 6.16 | BSD-3-Clause |
 | mermaid | 12.3 | MIT |
-| papaparse | 5.5 | MIT |
+| papaparse | 5.7 | MIT |
 | jspdf | 4.2 | MIT |
 | svg2pdf.js | 2.9 | MIT |
 | Inter (`@fontsource/inter`) | 5.3 | OFL-1.1 |

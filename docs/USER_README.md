@@ -16,7 +16,7 @@ Dieses Package enthält alles, was Sie brauchen um GIS-Daten (KGS und ISOS) in I
 
 2. **ili2pg** (enthalten in QGIS ModelBaker ODER separate Installation)
    - Option A: QGIS installieren (empfohlen) - ili2pg ist automatisch dabei
-   - Option B: ili2pg separat von https://github.com/claeis/ili2pg/releases herunterladen
+   - Option B: ili2pg separat von https://github.com/claeis/ili2db/releases herunterladen
 
 ---
 
