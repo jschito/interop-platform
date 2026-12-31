@@ -4,10 +4,7 @@ Ontop and Fuseki sit on the private network with no authentication of their own,
 whoever forwards a query to them decides what passes: read-only query forms, no
 federated SERVICE calls, the default prefixes added without overriding a student's own.
 
-Two clients forward queries: the API (routers/sparql.py, the Linked Data page) and the
-MCP service «geo-kurs» (mcp-geo-kurs/, ARCHITECTURE.md §5.6). This module is pure —
-standard library, rdflib and httpx only, nothing from the app — so the MCP image ships
-this very file instead of a copy that could drift from the API's rules.
+This module is pure — standard library, rdflib and httpx only, nothing from the app.
 """
 
 from __future__ import annotations

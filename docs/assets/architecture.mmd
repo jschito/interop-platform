@@ -1,0 +1,31 @@
+%% Source of architecture.svg (Mermaid). Change it here, then export it again, for
+%% example at https://mermaid.live, and replace the SVG.
+flowchart LR
+    browser["Browser"]
+    gis["QGIS, pgAdmin, psql"]
+
+    subgraph host["Your computer or server (Docker)"]
+        proxy["Reverse proxy<br/>Caddy or Traefik"]
+        web["Web interface<br/>React"]
+        api["API<br/>FastAPI"]
+        worker["Worker<br/>ili2pg, ilivalidator, ogr2ogr"]
+        kg["Knowledge graph<br/>(optional)"]
+        db[("PostgreSQL + PostGIS<br/>workspaces, job queue")]
+    end
+
+    browser -->|HTTPS| proxy
+    proxy --> web
+    proxy -->|/api| api
+    api -->|data| db
+    api --> kg
+    kg --> db
+    worker -->|jobs| db
+    gis -->|TLS| db
+
+    classDef user fill:#ffffff,stroke:#0b3b82,stroke-width:2px,color:#1f2933
+    classDef service fill:#e7f2fc,stroke:#1c7ed6,stroke-width:2px,color:#1f2933
+    classDef data fill:#e6f7f1,stroke:#0c8562,stroke-width:2px,color:#1f2933
+    class browser,gis user
+    class proxy,web,api,worker service
+    class db,kg data
+    style host fill:#f4f7fa,stroke:#9fb3c8,color:#1f2933

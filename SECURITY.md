@@ -20,7 +20,7 @@ you will be told when the fix is deployed, and credited in the change if you wis
 
 ## What is in scope
 
-- The code in this repository: API, worker, web interface, MCP server, database
+- The code in this repository: API, worker, web interface, database
   initialisation and the Compose files.
 - The instance at interop.shackdata.com — within the limits below.
 

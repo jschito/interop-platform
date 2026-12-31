@@ -89,12 +89,6 @@ Preparing a course? The course mode also runs on your own computer, so you can
 In the course mode, lecturers also create courses, hand out access and see who has validated
 what.
 
-**Optional: MCP access for language models.** An AI chat program can query the course data
-through the platform's MCP server, and every number in its answer can be traced to a query.
-No graphics card is needed, because the language model runs in the chat program and not on the
-platform. You do need such a program with MCP support. No exercise on the other pages depends
-on it.
-
 ---
 
 ## Run it yourself
@@ -139,7 +133,7 @@ docker compose --env-file deploy/.env up -d --build      # the first build takes
 Open the address the script printed, normally <http://localhost:8080>. Your database,
 the INTERLIS tools and the example data are ready. Load the
 [federal data](#federal-data-for-the-exercises) once for the exercises that use it. Only the
-knowledge graph needs [one more step](#knowledge-graph-and-mcp-server-optional).
+knowledge graph needs [one more step](#knowledge-graph-optional).
 
 - **A port is taken?** The script then picks the next free one and prints the address to open.
   To choose yourself: `python deploy/init_env.py --web-port 8090 --db-port 55432`.
@@ -208,13 +202,13 @@ docker compose --env-file deploy/.env exec worker python3 -m app.services.federa
 The data remains subject to the terms of the two federal offices; the page links to them.
 **Commercial use of ISOS needs the permission of the Federal Office of Culture.**
 
-### Knowledge graph and MCP server (optional)
+### Knowledge graph (optional)
 
-Two tabs of the linked-data page and the MCP server read a knowledge graph of the federal KGS
-and ISOS inventories. It is built once, with the stack up (bash; on Windows in Git Bash or WSL):
+Two tabs of the linked-data page read a knowledge graph of the federal KGS and ISOS
+inventories. It is built once, with the stack up (bash; on Windows in Git Bash or WSL):
 
 ```bash
-bash deploy/kg/load-reference.sh        # gets and imports both inventories, builds the graph, creates the roles
+bash deploy/kg/load-reference.sh        # gets and imports both inventories, builds the graph, creates its role
 ```
 
 Everything else works without it.
@@ -237,35 +231,7 @@ Node.js ≥ 22 (Vite 8 requires `^20.19 || >=22.12`). The API docs are at
 
 Everything runs as one Docker Compose stack, on a laptop as on a server:
 
-```mermaid
-flowchart LR
-    browser["🌐 Browser"]
-    gis["🗺️ QGIS · pgAdmin · psql"]
-
-    subgraph host["Your computer or server (Docker)"]
-        proxy["Reverse proxy<br/>Caddy or Traefik"]
-        web["Web interface<br/>React"]
-        api["API<br/>FastAPI"]
-        worker["Worker<br/>ili2pg · ilivalidator · ogr2ogr"]
-        db[("PostgreSQL + PostGIS<br/>workspaces and job queue")]
-        subgraph extra["Optional"]
-            kg["Knowledge graph<br/>Ontop · Fuseki"]
-            mcp["MCP server"]
-        end
-    end
-
-    browser -->|HTTP or HTTPS| proxy
-    proxy --> web
-    proxy -->|/api| api
-    proxy -->|/mcp| mcp
-    api -->|data, new jobs| db
-    worker -->|fetches jobs, writes results| db
-    gis -->|TLS, own database role| db
-    api --> kg
-    mcp --> kg
-    mcp --> db
-    kg --> db
-```
+![The architecture: browser and QGIS outside; reverse proxy, web interface, API, worker, knowledge graph and the PostGIS database inside one Docker stack](docs/assets/architecture.svg)
 
 - **Slow work goes to the worker.** An import or a conversion is a job in a queue; the browser
   follows its log live.

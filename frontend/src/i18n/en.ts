@@ -39,7 +39,6 @@ export const en: Messages = {
     mddtwr: 'Full MDDTWR',
     courses: 'Courses',
     account: 'Account',
-    mcp: 'MCP access (GeoAI)',
     privacy: 'Privacy',
     imprint: 'Imprint',
     cookies: 'Cookies',

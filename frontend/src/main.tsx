@@ -23,7 +23,6 @@ import { ConvertPage } from './pages/convert-page'
 import { CreditsPage } from './pages/credits-page'
 import { CsvPage } from './pages/csv-page'
 import { DiagramPage } from './pages/diagram-page'
-import { McpPage } from './pages/mcp-page'
 import { DataPage } from './pages/data-page'
 import { InterlisPage } from './pages/interlis-page'
 import { ImprintPage, NotFoundPage, PrivacyPage } from './pages/legal-pages'
@@ -117,7 +116,6 @@ function App() {
         <Route path="bundesdaten" element={<FederalDataPage />} />
         <Route path="kurse" element={<CourseModeOnly><AdminCoursesPage /></CourseModeOnly>} />
         <Route path="konto" element={<CourseModeOnly><AccountPage /></CourseModeOnly>} />
-        <Route path="mcp" element={<McpPage />} />
       </Route>
       <Route path="/" element={<Navigate to="/app" replace />} />
       <Route path="*" element={<NotFoundPage />} />

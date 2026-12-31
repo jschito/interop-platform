@@ -12,9 +12,8 @@ image, rather than building it themselves, has to meet those licences — in pra
 pass on the licence texts and say where the source of each component is. The links below
 are those places.
 
-Versions are the ones pinned in the Dockerfiles, `backend/requirements.txt`,
-`mcp-geo-kurs/requirements.txt` and `frontend/package.json` at the time of writing; the
-files are authoritative.
+Versions are the ones pinned in the Dockerfiles, `backend/requirements.txt`
+and `frontend/package.json` at the time of writing; the files are authoritative.
 
 ## Tools the worker runs
 
@@ -45,7 +44,7 @@ its source to the users as well (AGPL-3.0, section 13).
 | nginx | 1.29 | BSD-2-Clause | <https://nginx.org> | serves the web interface |
 | Traefik (on the host, not part of this stack) | — | MIT | <https://traefik.io> | reverse proxy, TLS — where the host already runs one |
 | Caddy (image `caddy`) | 2.10 | Apache-2.0 | <https://caddyserver.com> | reverse proxy, TLS — in the local and the standalone stack |
-| Python | 3.12 | PSF-2.0 | <https://www.python.org> | API, worker, MCP server |
+| Python | 3.12 | PSF-2.0 | <https://www.python.org> | API, worker |
 | Node.js | 22 | MIT | <https://nodejs.org> | builds the web interface |
 | Alpine Linux, Ubuntu (base images) | — | various, per package | — | base systems |
 
@@ -71,7 +70,6 @@ over the network protocol.
 | rdflib | 7.0.0 | BSD-3-Clause |
 | shapely | 2.0.6 | BSD-3-Clause |
 | tzdata | 2026.4 | Apache-2.0 |
-| mcp (Model Context Protocol SDK) | 2.3.0 | MIT |
 | pytest (tests only) | 9.2.0 | MIT |
 
 ## JavaScript libraries and fonts

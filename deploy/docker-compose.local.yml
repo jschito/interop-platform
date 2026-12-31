@@ -24,10 +24,6 @@ services:
     environment:
       ENVIRONMENT: dev
 
-  mcp:
-    labels:
-      - traefik.enable=false
-
   web:
     labels:
       - traefik.enable=false

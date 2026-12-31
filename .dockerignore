@@ -1,4 +1,4 @@
-# Build context of the API, worker and MCP images (context: the repository root).
+# Build context of the API and worker images (context: the repository root).
 # None of this is copied into an image; leaving it out keeps secrets and the local
 # database out of the build context whatever builder is used.
 .git

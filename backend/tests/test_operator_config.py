@@ -27,7 +27,7 @@ OPERATOR = dict(
 
 
 def _settings(**fields) -> Settings:
-    base = dict(jwt_secret='s' * 40, ip_hash_salt='salt', mcp_service_key='',
+    base = dict(jwt_secret='s' * 40, ip_hash_salt='salt',
                 environment='production', public_base_url='https://kurse.example.org')
     return Settings.model_construct(**{**base, **fields})
 
@@ -79,7 +79,7 @@ def test_a_development_copy_starts_without_one():
 # into the code that every copy runs.
 AUTHOR = 'Joram Schito'
 OPERATOR_OF_THE_ORIGINAL = ('CHE-479', AUTHOR)
-CODE_DIRS = ('backend/app', 'frontend/src', 'mcp-geo-kurs/geo_kurs', 'deploy', 'db')
+CODE_DIRS = ('backend/app', 'frontend/src', 'deploy', 'db')
 # Where the author may be named: in the copyright line of the software.
 ALLOWED = {
     'frontend/src/i18n/de.ts': (AUTHOR,),

@@ -14,10 +14,6 @@ services:
     labels:
       - traefik.enable=false
 
-  mcp:
-    labels:
-      - traefik.enable=false
-
   web:
     labels:
       - traefik.enable=false

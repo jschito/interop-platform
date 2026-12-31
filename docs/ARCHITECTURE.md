@@ -25,35 +25,7 @@ Web platform for the GIS-interoperability courses. Replaces the Windows `.bat` +
 
 ## 2. Components
 
-```mermaid
-flowchart LR
-    browser["🌐 Browser"]
-    gis["🗺️ QGIS · pgAdmin · psql"]
-
-    subgraph host["Your computer or server (Docker)"]
-        proxy["Reverse proxy<br/>Caddy or Traefik"]
-        web["Web interface<br/>React"]
-        api["API<br/>FastAPI"]
-        worker["Worker<br/>ili2pg · ilivalidator · ogr2ogr"]
-        db[("PostgreSQL + PostGIS<br/>workspaces and job queue")]
-        subgraph extra["Optional"]
-            kg["Knowledge graph<br/>Ontop · Fuseki"]
-            mcp["MCP server"]
-        end
-    end
-
-    browser -->|HTTP or HTTPS| proxy
-    proxy --> web
-    proxy -->|/api| api
-    proxy -->|/mcp| mcp
-    api -->|data, new jobs| db
-    worker -->|fetches jobs, writes results| db
-    gis -->|TLS, own database role| db
-    api --> kg
-    mcp --> kg
-    mcp --> db
-    kg --> db
-```
+![The architecture: browser and QGIS outside; reverse proxy, web interface, API, worker, knowledge graph and the PostGIS database inside one Docker stack](assets/architecture.svg)
 
 | Service | Image | Public | Notes |
 | --- | --- | --- | --- |
@@ -63,7 +35,6 @@ flowchart LR
 | `interop-db` | `postgis/postgis:16-3.4` | **port published — deliberate**, see §6 | two databases, see §4 |
 | `interop-kg` | built from `deploy/kg/` (Ontop) | **no** | virtual knowledge graph over schema `kg`, see §5.5 |
 | `interop-triplestore` | built from `deploy/triplestore/` (Fuseki) | **no** | materialised copy of the graph, see §5.5 |
-| `interop-mcp` | built from `mcp-geo-kurs/` | via Traefik, `PathPrefix(/mcp)`, token only | MCP server «geo-kurs» for the GeoAI course, see §5.6 |
 
 Compose project name: `interop` (one project per installation, own private network, only
 the reverse proxy's network shared, pinned images, resource limits). The proxy is
@@ -87,8 +58,7 @@ Leaving the sign-in away needs a fence of its own:
 - the API refuses to start in this mode unless the web interface is bound to loopback;
 - requests still need the session cookie, which is `SameSite=Lax`, so another website open in
   the same browser cannot act through it;
-- only the host names `localhost` and `127.0.0.1` are answered (and `api`, for the MCP
-  server), so a foreign name pointed at `127.0.0.1` (DNS rebinding) is refused;
+- only the host names `localhost` and `127.0.0.1` are answered, so a foreign name pointed at `127.0.0.1` (DNS rebinding) is refused;
 - the default in the code is `course`. An existing installation does not lose its sign-in with
   an update; only `deploy/init_env.py` writes `local`.
 
@@ -97,7 +67,6 @@ Leaving the sign-in away needs a fence of its own:
 Both the SPA and the API live on **one host name**, the setting `APP_HOST`:
 
 - `Host(APP_HOST) && PathPrefix(/api)` → `interop-api`
-- `Host(APP_HOST) && PathPrefix(/mcp)` → `interop-mcp` (§5.6)
 - `Host(APP_HOST)` → `interop-web`
 
 One DNS record, one Let's Encrypt certificate, no CORS. The API is *also* CORS-configured
@@ -503,81 +472,6 @@ Distances differ in the millimetre range (two geodesic libraries).
 - GeoSPARQL Fuseki: `--update` is a switch (no value), `--loopback` takes one.
 - The KGS file holds the **national** inventory only: all 3434 objects are category A; the B
   objects are kept by the cantons.
-
-## 5.6 MCP server «geo-kurs» (`/mcp`, page "MCP-Zugang")
-
-Course "GeoAI in der Praxis", modules 5 and 6: a language model gets tools over the course
-data and has to show, call by call, where every number in its answer comes from. The
-server speaks MCP (SDK `mcp` 2.3.0, Streamable HTTP, stateless, JSON responses) at
-`https://<APP_HOST>/mcp`, so Open WebUI, Claude, IDEs and the participants'
-own Python clients all connect the same way.
-
-| Tool | Does | Limits |
-| --- | --- | --- |
-| `kulturgueter_suchen` | fixed SPARQL pattern on Ontop: KGS objects by municipality, canton, term, LV95 box | 200 objects, values escaped into the literal |
-| `wissensgraph_abfragen` | own SPARQL on Ontop or Fuseki | the §5.5 guard (`backend/app/sparql_guard.py`, the same file), 200 rows |
-| `postgis_lesen` | one SELECT/WITH on `kg`, `kg_kgs`, `kg_isos` | role `mcp_reader`, read-only transaction, 15 s, 200 rows |
-| `geo_operation` | buffer, intersection, difference, union, within_distance, distance, area, length, centroid | GEOS (shapely) in LV95; refuses degrees; 30 s |
-| `gewaesser_im_ausschnitt` | swissTLM3D water network from api3.geo.admin.ch | box ≤ 5 × 5 km in LV95; model solution of the tool participants write in module 6 |
-| `quelle_anzeigen`, `quellen_auflisten` | show stored results | 200 objects |
-
-**Sources instead of coordinates in the conversation.** A model cannot carry a few hundred
-river segments from one call into the next. Every tool that produces geometries keeps them
-in memory under a short name (`gewaesser_1`, `kulturgueter_2`, `ergebnis_3`) and answers
-with a summary; `geo_operation` takes names (or a WKT in LV95). Per participant at most 12
-sources, 5000 features and 400 000 vertices each, three hours — one process, so the store
-and the rate limit need no Redis (`mcp-geo-kurs/geo_kurs/sources.py`).
-
-**Access: personal tokens, checked by the API.** Language-model clients send a bearer token
-with every request; they cannot do a password login with a cookie. Participants create
-tokens on the page "MCP-Zugang" (`/app/mcp`): `gk_` + 32 random bytes, shown once, stored
-as SHA-256 in `interop_app.api_token` (migration 008), at most 5 valid per person, at most
-90 days, revocable, good for MCP only — never for the API. The MCP container has **no**
-access to `interop_app`: it asks the API (`POST /api/v1/mcp/introspect`) and presents
-`MCP_SERVICE_KEY`, a secret only the two containers share. Without that key the endpoint
-answers 403, so it is closed although it sits under the public `/api` prefix. That key is
-the "service access" the MCP server needed; a per-participant token keeps every call
-attributable and lets a person cut their own access. Answers are cached for 60 s (a revoked
-token stops within a minute). 600 requests per participant and hour.
-
-Why not a service account calling the API with one shared token: the API's routes check a
-*person* (`current_user`), the rate limits are per person, and the course needs per-person
-logs; one shared identity would have needed a second set of rules.
-
-**What it can touch.** Its own image (`mcp-geo-kurs/Dockerfile`, uid 10003, read-only root,
-`cap_drop: ALL`, 512 MB), only the variables in compose (no `env_file`, so none of the API's
-secrets), role `mcp_reader` (`deploy/mcp/mcp-role.sql`: `CONNECT` on `interop_course`,
-`SELECT` on three reference schemas, no participant schema; `deploy/mcp/setup-role.sh`
-creates it, `load-reference.sh` re-grants after rebuilding the schemas), the two SPARQL
-services on the private network, and one outbound host, `api3.geo.admin.ch`. Logs: one
-JSON line per tool call with the account id (never a name or address), arguments, rows,
-duration; no access log.
-
-**Secrets:** `MCP_DB_PASSWORD` (letters and digits), `MCP_SERVICE_KEY` (≥ 32 characters,
-letters and digits) in `deploy/.env`. Setup after the first start:
-`bash deploy/mcp/setup-role.sh`, from the repository root.
-
-**Not here:** access to a language model. Participants bring a client, or the course runs
-an instance.
-
-**Verified 2026-11-28 on the live stack**, with the official SDK client against
-the course instance and a token of the check account (26 of 26): 401 without
-or with an unknown token; seven tools listed; the seven Linked Data examples give the same
-row counts on both endpoints (Ontop 0.02–0.2 s, Fuseki up to 1 s for the spatial join);
-`kulturgueter_suchen` Uster = 5 objects = `kg_kgs.kgs_objekt` in SQL; the LV95 box around
-Uster gives the same 5 objects as `ST_Within` in LV95; 393 water features of swissTLM3D in
-0.4 s; `within_distance` 100 m = `buffer` + `intersection` (one object: KGS 9709, the
-pile-dwelling site in Lake Greifensee); refusals for degrees, a 50 km box, `DELETE` and
-`SERVICE`. Through the API (session of the check account): create 201, 365 days 422,
-introspection 200 with the key / 403 without / 401 after revoke, `/sparql/kg` and
-`/sparql/triplestore` 200 (3434 objects each), `/me/export` lists the tokens without hashes.
-`mcp_reader` reaches `kg`, `kg_kgs`, `kg_isos` (and PostGIS's `topology`), no participant
-schema, no `interop_app`. **Not checked:** the page "MCP-Zugang" in a browser (no login
-with a real account), a real chat client with a language model, the 60-second revocation
-delay timed against the live endpoint.
-
-**Trap:** `ST_Transform(geom, $2)` with an untyped parameter fails — PostgreSQL picks the
-overload that takes a PROJ string and types `$2` as text. Cast `$2::integer`.
 
 ## 6. Exposing PostgreSQL — deliberate exception to a hardening rule
 

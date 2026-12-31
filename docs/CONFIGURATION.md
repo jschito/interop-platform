@@ -75,7 +75,7 @@ On your own machine there is nothing to fill in. On a server, these are yours:
 | `WORKER_REPLICAS` | How many imports, conversions and validations run at the same time; the others wait in a queue. Importing the KGS inventory (schema, catalogue, data) takes about 50 seconds of one worker, so 30 participants with 2 workers need about 13 minutes until the last one is done. Each worker may use 3 GB of memory and 2 CPUs | `2` |
 
 **Generated for you; do not edit:** `POSTGRES_SUPERUSER_PASSWORD`, `APP_DB_PASSWORD`,
-`KG_DB_PASSWORD`, `MCP_DB_PASSWORD`, `MCP_SERVICE_KEY`, `JWT_SECRET`,
+`KG_DB_PASSWORD`, `JWT_SECRET`,
 `APP_ENCRYPTION_KEY`, `IP_HASH_SALT`.
 
 **Derived from `APP_HOST`:** `PUBLIC_BASE_URL`. Set it only if the address has a port.

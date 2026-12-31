@@ -151,12 +151,6 @@ async def export_my_data(
         'SELECT categories, policy_version, created_at FROM consent WHERE user_id = $1',
         user['id'],
     )
-    # The token itself is never stored; its name and dates are.
-    mcp_tokens = await pool.fetch(
-        'SELECT name, prefix, created_at, expires_at, last_used_at, revoked_at '
-        'FROM api_token WHERE user_id = $1',
-        user['id'],
-    )
 
     def rows(records) -> list[dict]:
         return [{k: _plain(v) for k, v in r.items()} for r in records]
@@ -167,7 +161,6 @@ async def export_my_data(
         'jobs': rows(jobs),
         'uploads': rows(uploads),
         'consents': rows(consents),
-        'mcp_tokens': rows(mcp_tokens),
     }
 
 

@@ -116,16 +116,6 @@ class Settings(BaseSettings):
         default='http://triplestore:3030/ds/sparql', alias='TRIPLESTORE_SPARQL_URL'
     )
 
-    # --- MCP service «geo-kurs» (ARCHITECTURE.md §5.6) -----------------
-    # Shared with the MCP container only: it presents this key when it asks the API
-    # whether a participant's token is good (/api/v1/mcp/introspect). Empty means
-    # the MCP service is not set up — the token page says so and nobody passes.
-    mcp_service_key: str = Field(default='', alias='MCP_SERVICE_KEY')
-
-    @property
-    def mcp_public_url(self) -> str:
-        return self.public_base_url.rstrip('/') + '/mcp'
-
     # --- legal --------------------------------------------------------
     # Bump when the privacy policy changes: the banner reappears for everyone whose
     # stored consent is for an older version.
@@ -228,11 +218,6 @@ class Settings(BaseSettings):
             raise RuntimeError(
                 'IP_HASH_SALT must be set outside development — without it the consent '
                 'log stores hashes that can be reversed by enumerating the IPv4 space.'
-            )
-        if self.mcp_service_key and len(self.mcp_service_key) < 32:
-            raise RuntimeError(
-                'MCP_SERVICE_KEY is shorter than 32 characters. Generate one with: '
-                'openssl rand -base64 36 | tr -d "/+="'
             )
         if not self.operator_configured:
             if not self.is_dev:

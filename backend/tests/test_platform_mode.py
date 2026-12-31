@@ -6,7 +6,7 @@ from app.config import Settings
 from app.security import terms_accepted
 from app.services import workspace
 
-HOME = dict(jwt_secret='s' * 40, ip_hash_salt='', mcp_service_key='', environment='dev',
+HOME = dict(jwt_secret='s' * 40, ip_hash_salt='', environment='dev',
             platform_mode='local', web_bind='127.0.0.1', public_base_url='http://localhost:8080')
 
 

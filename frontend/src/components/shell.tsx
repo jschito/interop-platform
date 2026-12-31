@@ -2,7 +2,6 @@ import { AppShell, Anchor, Badge, Burger, Button, Group, NavLink, Text } from '@
 import { useDisclosure } from '@mantine/hooks'
 import {
   IconChecklist,
-  IconPlugConnected,
   IconCloudDownload,
   IconDatabase,
   IconFileImport,
@@ -43,7 +42,6 @@ const NAV: { to: string; key: keyof Messages['nav']; icon: typeof IconDatabase }
   { to: '/app/csv', key: 'csv', icon: IconTable },
   { to: '/app/linked-data', key: 'linkedData', icon: IconShare },
   { to: '/app/ogc', key: 'ogc', icon: IconWorld },
-  { to: '/app/mcp', key: 'mcp', icon: IconPlugConnected },
 ]
 
 export function Shell() {

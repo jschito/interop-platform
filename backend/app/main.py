@@ -7,8 +7,6 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-# MCP tokens (§5.6); a separate import so the router tuple below stays a one-line change.
-from app.routers import tokens as mcp_tokens
 from app.db import app_pool, close_pools, init_pools, run_migrations
 from app.routers import (
     auth, courses, data, dbaccess, federal_data, jobs, ogc, privacy, sparql, transform, validate,
@@ -75,8 +73,8 @@ app = FastAPI(
 _settings = get_settings()
 if _settings.is_local:
     # Without a sign-in, the host name is part of the fence: a website that points a name
-    # of its own at 127.0.0.1 (DNS rebinding) is refused. 'api' is how the MCP server calls.
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost', '127.0.0.1', 'api'])
+    # of its own at 127.0.0.1 (DNS rebinding) is refused.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost', '127.0.0.1'])
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_settings.cors_origins,
@@ -122,7 +120,6 @@ app.include_router(federal_data.router)
 app.include_router(validate.router)
 app.include_router(data.router)
 app.include_router(privacy.router)
-app.include_router(mcp_tokens.router)
 app.include_router(sparql.router)
 app.include_router(ogc.router)
 app.include_router(dbaccess.router)

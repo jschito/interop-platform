@@ -1,7 +1,7 @@
 /**
  * Nutzungsbedingungen der Plattform — die massgebende, deutsche Fassung — und die
  * Texte der beiden Stellen, an denen ihnen zugestimmt wird (Registrierung und der
- * Dialog nach der Anmeldung). Eigene Datei wie mcp/transform/mddtwr, damit die
+ * Dialog nach der Anmeldung). Eigene Datei wie transform/mddtwr, damit die
  * Seite ihre Texte mitbringt.
  *
  * Die Bedingungen sind gegen das geschrieben, was die Plattform tatsächlich tut,
@@ -104,7 +104,7 @@ export const termsDe: TermsMessages = {
             'Diese Nutzungsbedingungen regeln die Nutzung der Lernplattform {host} ' +
             'mit allen ihren Funktionen (nachfolgend «Plattform»): das Konto, den persönlichen ' +
             'Datenbankzugang, die Werkzeuge für Konversion, Import, Validierung und ' +
-            'Transformation, die Datenansichten und den MCP-Zugang. Betreiber ist {operator} ' +
+            'Transformation sowie die Datenansichten. Betreiber ist {operator} ' +
             '(nachfolgend «Betreiber»); die vollständigen Angaben stehen im Impressum.',
         },
         {
@@ -146,7 +146,7 @@ export const termsDe: TermsMessages = {
         {
           no: '2.2',
           text:
-            'Konto, Datenbankzugang und MCP-Tokens sind persönlich. Die Nutzenden halten ihre ' +
+            'Konto und Datenbankzugang sind persönlich. Die Nutzenden halten ihre ' +
             'Zugangsdaten geheim, geben sie nicht weiter und melden dem Betreiber unverzüglich, ' +
             'wenn sie einen Missbrauch vermuten. Was über ein Konto geschieht, wird der Person ' +
             'zugerechnet, der es gehört.',
@@ -189,8 +189,8 @@ export const termsDe: TermsMessages = {
           no: '3.3',
           text:
             'Was die Werkzeuge der Plattform liefern — Konversionen, Importe und Exporte, ' +
-            'Validierungsberichte, Transformationen, Diagramme sowie Antworten von Sprachmodellen ' +
-            'über den MCP-Zugang —, sind Übungsergebnisse. Wer sie ausserhalb des Kurses ' +
+            'Validierungsberichte, Transformationen und Diagramme —, ' +
+            'sind Übungsergebnisse. Wer sie ausserhalb des Kurses ' +
             'verwendet, prüft sie vorher selbst. Namentlich ist ein Validierungsbericht der ' +
             'Plattform keine amtliche Prüfung und kein Nachweis gegenüber einer Behörde.',
         },
@@ -307,23 +307,17 @@ export const termsDe: TermsMessages = {
     },
     {
       no: '7',
-      title: 'MCP-Zugang und Sprachmodelle',
+      title: 'Programme Dritter und Sprachmodelle',
       clauses: [
         {
           no: '7.1',
-          text:
-            'Über den MCP-Zugang können die Nutzenden ein Chat-Programm oder ein Sprachmodell mit ' +
-            'den Werkzeugen der Plattform verbinden. Das Token dazu ist persönlich (Ziffer 2.2).',
-        },
-        {
-          no: '7.2',
           text:
             'Wer ein Programm oder einen Dienst eines Dritten verbindet, übermittelt diesem die ' +
             'Abfragen und deren Ergebnisse. Dafür gelten die Bedingungen dieses Dritten; die ' +
             'Verantwortung liegt bei den Nutzenden.',
         },
         {
-          no: '7.3',
+          no: '7.2',
           text:
             'Antworten von Sprachmodellen können falsch oder unvollständig sein. Der Betreiber ' +
             'übernimmt für sie keine Gewähr.',

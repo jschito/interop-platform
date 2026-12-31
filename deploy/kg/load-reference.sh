@@ -112,11 +112,6 @@ echo "== schema kg and role kg_reader"
 } | psql_super -f -
 unset KG_DB_PASSWORD
 
-# The MCP service's role reads these schemas too; DROP SCHEMA took its grants along.
-if [ -n "$(env_value MCP_DB_PASSWORD)" ]; then
-  bash deploy/mcp/setup-role.sh
-fi
-
 # ----------------------------------------------------------- 3. materialise
 echo "== materialising the graph"
 OUT="$DATA_ROOT/kg"

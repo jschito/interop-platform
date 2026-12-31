@@ -1,5 +1,5 @@
 # Reverse proxy of the local and the standalone stack (docker-compose.local.yml,
-# docker-compose.standalone.yml). One host name, three upstreams — the same routing
+# docker-compose.standalone.yml). One host name, two upstreams — the same routing
 # the Traefik labels in docker-compose.yml describe.
 #
 # SITE_ADDRESS decides the mode:
@@ -13,10 +13,6 @@
 
 	handle /api/* {
 		reverse_proxy api:8000
-	}
-
-	handle /mcp* {
-		reverse_proxy mcp:8000
 	}
 
 	handle {

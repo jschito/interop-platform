@@ -115,11 +115,9 @@ def find_problems(env: dict[str, str]) -> tuple[list[str], list[str]]:
     if need('APP_ENCRYPTION_KEY', 'the seat passwords are encrypted with it') \
             and not is_fernet_key(env['APP_ENCRYPTION_KEY']):
         errors.append('APP_ENCRYPTION_KEY is not a Fernet key (44 characters, see .env.example)')
-    if env.get('MCP_SERVICE_KEY') and len(env['MCP_SERVICE_KEY']) < 32:
-        errors.append('MCP_SERVICE_KEY is shorter than 32 characters: the API refuses it')
-    for key in ('KG_DB_PASSWORD', 'MCP_DB_PASSWORD'):
+    for key in ('KG_DB_PASSWORD',):
         if not env.get(key):
-            notes.append(f'{key} is empty: only needed for the knowledge graph and the MCP server')
+            notes.append(f'{key} is empty: only needed for the knowledge graph')
         elif not env[key].isalnum():
             errors.append(f'{key} may hold letters and digits only')
 
@@ -323,8 +321,6 @@ def main() -> int:
         'POSTGRES_SUPERUSER_PASSWORD': alnum(40),
         'APP_DB_PASSWORD': alnum(40),
         'KG_DB_PASSWORD': alnum(40),
-        'MCP_DB_PASSWORD': alnum(40),
-        'MCP_SERVICE_KEY': alnum(48),
         'JWT_SECRET': secrets.token_urlsafe(48),
         'APP_ENCRYPTION_KEY': fernet_key(),
         'IP_HASH_SALT': secrets.token_urlsafe(32),

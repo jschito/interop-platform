@@ -62,8 +62,8 @@ _graph_limiter = SlidingWindowLimiter(max_events=300, window_seconds=3600)
 _SERVICE_RE = re.compile(r'\bSERVICE\b', re.IGNORECASE)
 _MAX_GRAPH_ROWS = 2000
 
-# The guard itself lives in app/sparql_guard.py, shared with the MCP service
-# «geo-kurs»; these wrappers turn its refusals into HTTP answers.
+# The guard itself lives in app/sparql_guard.py; these wrappers turn its refusals into
+# HTTP answers.
 GRAPH_PREFIXES = sparql_guard.GRAPH_PREFIXES
 with_default_prefixes = sparql_guard.with_default_prefixes
 

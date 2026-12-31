@@ -47,7 +47,6 @@ export const de = {
     mddtwr: 'Vollständige MDDTWR',
     courses: 'Kursverwaltung',
     account: 'Konto',
-    mcp: 'MCP-Zugang (GeoAI)',
     privacy: 'Datenschutz',
     imprint: 'Impressum',
     cookies: 'Cookies',

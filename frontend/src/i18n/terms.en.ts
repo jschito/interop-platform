@@ -52,8 +52,8 @@ export const termsEn: TermsMessages = {
           text:
             'These terms of use govern the use of the learning platform {host} ' +
             'with all its functions (the "platform"): the account, the personal database access, ' +
-            'the tools for conversion, import, validation and transformation, the data views and ' +
-            'the MCP access. The operator is {operator} (the "operator"); the full details are ' +
+            'the tools for conversion, import, validation and transformation, and the data ' +
+            'views. The operator is {operator} (the "operator"); the full details are ' +
             'given in the imprint.',
         },
         {
@@ -93,7 +93,7 @@ export const termsEn: TermsMessages = {
         {
           no: '2.2',
           text:
-            'The account, the database access and MCP tokens are personal. Users keep their ' +
+            'The account and the database access are personal. Users keep their ' +
             'credentials secret, do not pass them on, and tell the operator without delay if ' +
             'they suspect misuse. Whatever happens through an account is attributed to the ' +
             'person it belongs to.',
@@ -134,8 +134,8 @@ export const termsEn: TermsMessages = {
           no: '3.3',
           text:
             'What the tools of the platform deliver — conversions, imports and exports, ' +
-            'validation reports, transformations, diagrams, and answers of language models ' +
-            'through the MCP access — are practice results. Whoever uses them outside the course ' +
+            'validation reports, transformations and diagrams — ' +
+            'are practice results. Whoever uses them outside the course ' +
             'checks them first. In particular, a validation report of the platform is not an ' +
             'official check and not evidence towards an authority.',
         },
@@ -248,23 +248,17 @@ export const termsEn: TermsMessages = {
     },
     {
       no: '7',
-      title: 'MCP access and language models',
+      title: 'Third-party programs and language models',
       clauses: [
         {
           no: '7.1',
-          text:
-            'Through the MCP access, users can connect a chat program or a language model to the ' +
-            'tools of the platform. The token for this is personal (clause 2.2).',
-        },
-        {
-          no: '7.2',
           text:
             'Whoever connects a program or a service of a third party sends it the queries and ' +
             "their results. That third party's terms apply; the responsibility lies with the " +
             'users.',
         },
         {
-          no: '7.3',
+          no: '7.2',
           text:
             'Answers of language models can be wrong or incomplete. The operator gives no ' +
             'warranty for them.',

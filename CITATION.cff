@@ -8,8 +8,8 @@ title: "Interop: an open learning platform for geodata interoperability with INT
 abstract: >-
   A web platform for teaching the interoperability of geodata: personal PostGIS
   access, INTERLIS import, validation and model diagrams, format conversion, a
-  semantic transformation between INTERLIS models (UMLT, mdWFS), OGC services,
-  linked data and tools for language models. Every job shows the command behind it,
+  semantic transformation between INTERLIS models (UMLT, mdWFS), OGC services
+  and linked data. Every job shows the command behind it,
   to run on one's own machine.
 authors:
   - family-names: Schito
